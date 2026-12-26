@@ -1,0 +1,3 @@
+- insert:
+    - id: local-svg-canvas
+      name: dsh-plugin-canvas

@@ -1,0 +1,23 @@
+{
+  "name": "dsh-plugin-canvas",
+  "version": "1.3.0",
+  "description": "本地 SVG 画布 · 在 DeepSeek Harness 右栏用 Excalidraw 编辑文字和图形。",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": ["index.js","client.js","cordis.patch.yml","index.html","dist","README.md"],
+  "engines": {"dsh": "0.3.0-rc.4"},
+  "peerDependencies": {"@deepseek-ai/dsh-tools": "0.3.0-rc.4"},
+  "dsh": {
+    "bundle": {"patch": "./cordis.patch.yml"},
+    "client": {
+      "platform": "web",
+      "inject": ["@deepseek-ai/dsh-client-ui-sidebar-right","@deepseek-ai/dsh-client-ui-react","@deepseek-ai/dsh-client-ui-slots"]
+    }
+  }
+}
