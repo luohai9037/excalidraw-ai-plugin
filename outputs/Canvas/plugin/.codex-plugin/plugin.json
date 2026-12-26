@@ -1,0 +1,15 @@
+{
+  "name": "local-canvas",
+  "version": "1.3.0",
+  "description": "在 Codex 右侧打开本地 Excalidraw 画布，按选区修改图形、导入导出 SVG。",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "本地画布 · Canvas",
+    "shortDescription": "在右侧边画边改，自动保存可编辑工程。",
+    "longDescription": "在对话里创建图形，手动拖动后继续通过选区和元素 ID 调整节点与连线。",
+    "developerName": "Local",
+    "category": "Productivity",
+    "defaultPrompt": ["打开右侧画布，画一个三节点架构图", "把画布中选中的节点水平对齐"]
+  }
+}
