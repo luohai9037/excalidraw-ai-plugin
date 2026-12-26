@@ -1,1 +1,1 @@
-# canvas-ai
+# excalidraw-ai-plugin
