@@ -1,0 +1,267 @@
+.canvas-library {
+  --cl-pad: clamp(8px, 4.5%, 14px);
+  --cl-ring: color-mix(in srgb, var(--accent) 14%, transparent);
+  --cl-shadow: color-mix(in srgb, var(--ink) 8%, transparent);
+  --cl-alert: color-mix(in srgb, #e34b54 82%, var(--ink));
+  container: component-library / inline-size;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 310px;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  background: var(--panel);
+  color: var(--ink);
+  font: 12px/1.45 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.canvas-library, .canvas-library * { box-sizing: border-box }
+.canvas-library :is(button, input, form, p) {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.canvas-library button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: auto;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .14s, color .14s, border-color .14s, box-shadow .14s;
+}
+.canvas-library button:disabled { cursor: default }
+.canvas-library button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+.canvas-library svg { display: block; flex: none; pointer-events: none }
+.canvas-library .cl-tools {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 2px var(--cl-pad) 10px;
+  border-bottom: 1px solid var(--line);
+}
+.canvas-library :is(.cl-search, .cl-footer input) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  height: 35px;
+  padding: 0 8px 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--muted);
+  background: var(--panel);
+  font-size: 13px;
+  transition: border-color .14s, box-shadow .14s;
+}
+.canvas-library :is(.cl-search:focus-within, .cl-footer input:focus) {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--cl-ring);
+}
+.canvas-library .cl-search input {
+  flex: 1;
+  height: 100%;
+  outline: none;
+  color: var(--ink);
+  appearance: none;
+}
+.canvas-library input::placeholder { color: var(--muted); opacity: .88 }
+.canvas-library input::-webkit-search-cancel-button { display: none }
+.canvas-library .cl-icon {
+  flex: none;
+  width: 23px;
+  height: 23px;
+  color: var(--muted);
+}
+.canvas-library .cl-icon:enabled:hover { background: var(--soft); color: var(--ink) }
+.canvas-library :is(.cl-views, .cl-filters) {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.canvas-library .cl-views { padding: 3px; border-radius: 10px; background: var(--soft) }
+.canvas-library .cl-views button { height: 28px }
+.canvas-library :is(.cl-views, .cl-filters) button:hover { color: var(--ink) }
+.canvas-library .cl-views button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--panel);
+  box-shadow: 0 1px 4px var(--cl-shadow), 0 0 0 1px var(--cl-shadow);
+  font-weight: 600;
+}
+.canvas-library .cl-filters button { height: 25px; border-radius: 15px }
+.canvas-library .cl-filters button:hover { background: var(--soft) }
+.canvas-library .cl-filters button[aria-pressed="true"] { color: var(--accent); background: var(--tint) }
+.canvas-library .cl-results {
+  flex: 1 1 auto;
+  min-height: 125px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--cl-pad) 15px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.canvas-library .cl-caption {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 1px 8px;
+  font-size: 12px;
+}
+.canvas-library .cl-caption strong { font-weight: 600 }
+.canvas-library .cl-caption span { color: var(--muted); font-size: 11px }
+.canvas-library .cl-caption::after { content: ""; flex: 1; height: 1px; margin-left: 3px; background: var(--line) }
+.canvas-library .cl-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.canvas-library .cl-card { position: relative; min-width: 0 }
+.canvas-library .cl-insert {
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  height: 100%;
+  min-height: 88px;
+  padding: 13px 3px 8px;
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  color: var(--ink);
+  user-select: none;
+}
+.canvas-library .cl-insert > * { pointer-events: none }
+.canvas-library .cl-insert:enabled:hover,
+.canvas-library .cl-insert:focus-visible {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+  background: color-mix(in srgb, var(--tint) 42%, var(--panel));
+  box-shadow: 0 3px 8px var(--cl-shadow);
+}
+.canvas-library .cl-insert:enabled:active { background: var(--tint); cursor: grabbing }
+.canvas-library .cl-art { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; place-items: center; color: var(--muted) }
+.canvas-library .cl-picture { width: 40px; height: 40px; max-width: 100% }
+[data-theme="dark"] .canvas-library .cl-picture { filter: invert(.94) hue-rotate(180deg) }
+.canvas-library .cl-name {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 500;
+  line-height: 18px;
+}
+.canvas-library .cl-card .cl-icon { position: absolute; top: 2px; opacity: .58 }
+.canvas-library .cl-favorite { right: 2px }
+.canvas-library .cl-remove { left: 2px }
+.canvas-library .cl-card:is(:hover, :focus-within) .cl-icon,
+.canvas-library .cl-favorite[aria-pressed="true"] { opacity: 1 }
+.canvas-library .cl-favorite[aria-pressed="true"],
+.canvas-library .cl-favorite:enabled:hover { color: var(--accent) }
+.canvas-library .cl-remove:enabled:hover { color: var(--cl-alert) }
+.canvas-library .cl-templates { grid-template-columns: minmax(0, 1fr); gap: 11px }
+.canvas-library .cl-templates .cl-insert {
+  align-items: flex-start;
+  padding: 0 0 10px;
+  gap: 3px;
+  text-align: left;
+}
+.canvas-library .cl-templates .cl-art {
+  padding: 10px 17px;
+  margin-bottom: 6px;
+  background-color: var(--soft);
+  background-image: radial-gradient(var(--line) .75px, transparent .85px);
+  background-size: 11px 11px;
+}
+.canvas-library .cl-templates .cl-picture { width: 100%; height: 86px }
+.canvas-library .cl-templates .cl-name { padding: 0 11px; font-size: 13px; font-weight: 600 }
+.canvas-library .cl-description {
+  padding: 0 11px;
+  white-space: normal;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.canvas-library .cl-local { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.canvas-library .cl-local .cl-insert { padding: 22px 8px 8px; gap: 7px }
+.canvas-library .cl-local .cl-picture { width: 100%; height: 55px }
+.canvas-library .cl-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: min(100%, 260px);
+  padding: 22px 4px;
+  gap: 7px;
+  text-align: center;
+}
+.canvas-library .cl-empty span {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 5px;
+  border-radius: 15px;
+  background: var(--tint);
+  color: var(--accent);
+}
+.canvas-library .cl-empty strong { font-size: 13px; font-weight: 600 }
+.canvas-library .cl-empty p { max-width: 188px; color: var(--muted); line-height: 1.65 }
+.canvas-library .cl-empty button { padding: 5px 9px; color: var(--accent); font-weight: 500 }
+.canvas-library .cl-empty button:hover { background: var(--tint) }
+.canvas-library .cl-footer {
+  flex: none;
+  padding: 11px var(--cl-pad) 12px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.canvas-library .cl-footer p { margin-top: 6px; color: var(--muted); font-size: 11px; line-height: 1.6 }
+.canvas-library .cl-footer p[role="alert"] { margin: 0 0 8px; color: var(--cl-alert) }
+.canvas-library .cl-hint { text-align: center }
+.canvas-library .cl-footer button { height: 33px; border-radius: 9px; background: var(--soft); font-weight: 500 }
+.canvas-library .cl-footer button:enabled:hover { box-shadow: inset 0 0 0 1px var(--line) }
+.canvas-library .cl-footer button:disabled { color: var(--muted); background: var(--soft) }
+.canvas-library .cl-footer .cl-save { width: 100%; gap: 6px; height: 35px; font-size: 13px }
+.canvas-library .cl-save span { font-size: 11px; border-radius: 12px; padding: 0 6px; background: var(--panel) }
+.canvas-library .cl-footer :is(.cl-save, .cl-primary):enabled { background: var(--tint); color: var(--accent) }
+.canvas-library .cl-footer :is(.cl-save, .cl-primary):enabled:hover { box-shadow: inset 0 0 0 1px var(--accent) }
+.canvas-library .cl-footer label, .canvas-library .cl-confirm strong { font-weight: 600 }
+.canvas-library .cl-footer input { margin-top: 7px; color: var(--ink); font-weight: 400 }
+.canvas-library .cl-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px }
+.canvas-library .cl-footer .cl-danger { color: var(--cl-alert); background: color-mix(in srgb, var(--cl-alert) 10%, var(--panel)) }
+
+@container component-library (max-width: 255px) {
+  .canvas-library .cl-icons { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .canvas-library .cl-views button { gap: 3px }
+  .canvas-library .cl-views svg { display: none }
+}
+@container component-library (max-width: 185px) {
+  .canvas-library :is(.cl-icons, .cl-local) { grid-template-columns: minmax(0, 1fr) }
+  .canvas-library .cl-views { grid-template-columns: 1fr 1fr; grid-auto-flow: row }
+  .canvas-library .cl-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: row }
+  .canvas-library .cl-save svg { display: none }
+  .canvas-library .cl-actions { grid-template-columns: 1fr }
+}
+@media (max-height: 520px) {
+  .canvas-library .cl-tools { gap: 6px; padding-bottom: 6px }
+  .canvas-library .cl-footer { padding-block: 7px }
+  .canvas-library .cl-hint { display: none }
+}
+@media (prefers-reduced-motion: reduce) {
+  .canvas-library :is(button, input, .cl-search) { transition: none }
+}

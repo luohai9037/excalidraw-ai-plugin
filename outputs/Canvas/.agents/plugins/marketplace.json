@@ -1,6 +1,6 @@
 {
-  "name": "luohai-local",
-  "interface": {"displayName": "本机绘图工具"},
+  "name": "excalidraw-ai",
+  "interface": {"displayName": "Excalidraw AI"},
   "plugins": [{
     "name": "local-canvas",
     "source": {"source": "local", "path": "./plugin"},

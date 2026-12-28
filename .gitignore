@@ -1,0 +1,14 @@
+node_modules/
+dist/
+drawings/
+data/
+runtime/
+.DS_Store
+.env*
+*.tgz
+*.zip
+*.dmg
+/release/
+/work/tmp-*/
+/work/dsh-test-*/
+/outputs/Canvas/plugin/.mcp.json

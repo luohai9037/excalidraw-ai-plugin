@@ -1,15 +1,18 @@
 {
   "name": "local-canvas",
-  "version": "1.3.0",
-  "description": "在 Codex 右侧打开本地 Excalidraw 画布，按选区修改图形、导入导出 SVG。",
+  "version": "2.4.9",
+  "description": "在右栏直接编辑 SVG 和 Excalidraw 图形，接着手动改动继续对话，支持预览和撤销。",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "本地画布 · Canvas",
-    "shortDescription": "在右侧边画边改，自动保存可编辑工程。",
-    "longDescription": "在对话里创建图形，手动拖动后继续通过选区和元素 ID 调整节点与连线。",
-    "developerName": "Local",
+    "shortDescription": "编辑 SVG，在画布面板点「加入对话」引用选区。",
+    "longDescription": "拖入或粘贴 SVG，双击改字。在支持草稿的面板中，点带加号的对话气泡，把选区附到当前输入框。网页可拖入文字引用。画布与版本保存在本机。",
+    "brandColor": "#6549DB",
+    "composerIcon": "./assets/composer.svg",
+    "logo": "./assets/mark.svg",
+    "developerName": "Excalidraw AI Plugin",
     "category": "Productivity",
-    "defaultPrompt": ["打开右侧画布，画一个三节点架构图", "把画布中选中的节点水平对齐"]
+    "defaultPrompt": ["打开右侧画布，我要编辑 SVG", "从组件库插入一张架构图", "预览选中节点的对齐和配色，先不要写入"]
   }
 }

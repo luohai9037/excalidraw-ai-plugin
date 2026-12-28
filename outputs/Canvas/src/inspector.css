@@ -1,0 +1,212 @@
+.ci-inspector {
+  --ci-gap: 8px;
+  --ci-pad: 13px;
+  --ci-edge: color-mix(in srgb, var(--ink) 14%, transparent);
+  --ci-ring: color-mix(in srgb, var(--accent) 16%, transparent);
+  container: ci-inspector / inline-size;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 310px;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  background: var(--panel);
+  color: var(--ink);
+  font: 12px/1.45 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.ci-inspector *, .ci-inspector { box-sizing: border-box }
+.ci-inspector :is(button, input, select, textarea, fieldset, form) {
+  margin: 0;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+}
+.ci-inspector svg { flex: none }
+.ci-inspector :is(strong, b) { font-weight: 600; color: var(--ink) }
+.ci-inspector button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: 28px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 100ms, background-color 100ms;
+}
+.ci-inspector button:enabled:hover { color: var(--ink); background: var(--soft) }
+.ci-inspector button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
+.ci-inspector button:disabled { opacity: .4; cursor: default }
+.ci-inspector .ci-tool { color: var(--muted); padding: 0; width: 28px }
+.ci-inspector .ci-primary, .ci-inspector .ci-secondary { height: 31px; padding: 0 11px; font-weight: 500 }
+.ci-inspector .ci-primary { color: var(--panel); background: var(--accent) }
+.ci-inspector .ci-primary:enabled:hover { color: var(--panel); background: color-mix(in srgb, var(--accent) 89%, var(--ink)) }
+.ci-inspector .ci-primary:focus-visible { outline-color: var(--panel); outline-offset: -4px }
+.ci-inspector .ci-primary:disabled { color: var(--muted); background: var(--soft); opacity: 1 }
+.ci-inspector .ci-secondary { color: var(--accent); background: var(--tint) }
+.ci-inspector .ci-secondary:enabled:hover { color: var(--accent); background: var(--ci-ring) }
+.ci-inspector fieldset { border: 0; padding: 0; display: flex; flex-direction: column; gap: var(--ci-gap) }
+.ci-inspector label, .ci-inspector .ci-color {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--muted);
+  min-width: 0;
+}
+.ci-inspector :is(input:not([type=color]), select, textarea, .ci-search) {
+  width: 100%;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  outline: none;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 13px;
+}
+.ci-inspector :is(input, textarea)::placeholder { color: var(--muted); opacity: .85 }
+.ci-inspector :is(input:not([type=color]), select, textarea):enabled:hover, .ci-inspector .ci-search:hover {
+  border-color: var(--ci-edge);
+}
+.ci-inspector :is(input:not([type=color]), select, textarea):enabled:focus, .ci-inspector .ci-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--ci-ring);
+  background: var(--panel);
+}
+.ci-inspector :is(input, select, textarea):disabled { opacity: .75; cursor: default; -webkit-text-fill-color: currentColor }
+.ci-inspector select { padding-inline: 6px; text-overflow: ellipsis; cursor: pointer }
+.ci-inspector option { color: var(--ink); background: var(--panel) }
+.ci-inspector textarea { height: 76px; min-height: 54px; max-height: 180px; padding: 8px 9px; resize: vertical; line-height: 1.5 }
+.ci-inspector .ci-block {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--ci-gap);
+  padding: 12px var(--ci-pad);
+  border-bottom: 1px solid var(--line);
+}
+.ci-inspector .ci-bar, .ci-inspector .ci-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.ci-inspector .ci-search { color: var(--muted); padding-right: 3px }
+.ci-inspector .ci-bar > .ci-search { flex: 1 }
+.ci-inspector .ci-search input[type=text], .ci-inspector .ci-search input[type=text]:enabled:is(:hover, :focus) {
+  flex: 1;
+  height: 100%;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  background: transparent;
+}
+.ci-inspector .ci-bar .ci-field { flex: 1 }
+.ci-inspector .ci-scope { gap: 1px; color: var(--muted); font-size: 12px; flex-wrap: wrap }
+.ci-inspector .ci-scope > span { margin-right: auto; white-space: nowrap }
+.ci-inspector .ci-scope button { height: 24px; padding: 0 5px }
+.ci-inspector .ci-scope [data-action=select-all]:enabled { color: var(--accent) }
+.ci-inspector .ci-tools { padding: 2px; background: var(--soft); border-radius: 8px; gap: 2px }
+.ci-inspector .ci-tools .ci-tool { flex: 1; color: var(--ink) }
+.ci-inspector .ci-tools .ci-tool:enabled:hover { color: var(--accent); background: var(--panel); box-shadow: 0 1px 3px var(--ci-edge) }
+.ci-inspector .ci-list {
+  flex: 1 1 auto;
+  min-height: 124px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ci-edge) transparent;
+  padding: 5px 6px;
+}
+.ci-inspector .ci-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding-right: 7px;
+  border-radius: 7px;
+  min-width: 0;
+}
+.ci-inspector .ci-row:hover { background: var(--soft) }
+.ci-inspector .ci-row[data-selected=true] { color: var(--accent); background: var(--tint) }
+.ci-inspector .ci-row .ci-item {
+  flex: 1;
+  height: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 7px;
+  padding: 0;
+  font-size: 13px;
+}
+.ci-inspector .ci-row .ci-item:enabled:hover { background: transparent; color: inherit }
+.ci-inspector .ci-item > svg { color: var(--muted) }
+.ci-inspector .ci-row[data-selected=true] .ci-item > svg { color: inherit }
+.ci-inspector .ci-caption, .ci-inspector .ci-title { min-width: 0; flex: 1 }
+.ci-inspector :is(.ci-caption > span, .ci-caption > small, .ci-title, .ci-preview > del, .ci-preview > span) {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.ci-inspector small, .ci-inspector .ci-note { font-size: 11px; color: var(--muted) }
+.ci-inspector .ci-check { width: 14px; height: 14px; padding: 0; border-radius: 4px; border: 1px solid var(--ci-edge) }
+.ci-inspector .ci-check:enabled:hover { border-color: var(--accent) }
+.ci-inspector .ci-check:not([aria-checked=false]), .ci-inspector .ci-check:not([aria-checked=false]):enabled:hover {
+  color: var(--panel);
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.ci-inspector .ci-check:focus-visible { outline-offset: 1px }
+.ci-inspector .ci-fold { width: 17px; height: 20px; margin-right: -4px; padding: 0; color: var(--muted) }
+.ci-inspector .ci-fold:enabled:hover { background: var(--ci-edge) }
+.ci-inspector .ci-empty, .ci-inspector .ci-readonly {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  gap: var(--ci-gap);
+}
+.ci-inspector .ci-empty { flex-direction: column; padding: 34px 10px; text-align: center }
+.ci-inspector .ci-readonly { flex: none; padding: 6px; border-bottom: 1px solid var(--line); background: var(--soft) }
+.ci-inspector .ci-preview { padding: 9px; background: var(--tint); border-radius: 8px; line-height: 1.7 }
+.ci-inspector .ci-preview > del { color: var(--muted) }
+.ci-inspector .ci-preview > span { color: var(--accent) }
+.ci-inspector .ci-preview .ci-bar { justify-content: flex-end; margin-top: 6px }
+.ci-inspector .ci-type, .ci-inspector .ci-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+.ci-inspector .ci-type { grid-template-columns: minmax(0, 1fr) minmax(60px, 28%) }
+.ci-inspector .ci-actions { justify-content: flex-end }
+.ci-inspector .ci-actions .ci-primary { flex: 1 }
+.ci-inspector .ci-properties fieldset { gap: 0 }
+.ci-inspector .ci-properties .ci-block { gap: 12px; padding-block: 15px }
+.ci-inspector .ci-properties .ci-block:last-child { border-bottom: 0 }
+.ci-inspector .ci-number { position: relative }
+.ci-inspector .ci-number > span { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); pointer-events: none }
+.ci-inspector .ci-number input:not(:only-child) { padding-right: 23px }
+.ci-inspector .ci-number input:not(:only-child)::-webkit-inner-spin-button { appearance: none }
+.ci-inspector .ci-swatch {
+  position: relative;
+  flex: none;
+  width: 31px;
+  height: 31px;
+  border-radius: 7px;
+  background: repeating-conic-gradient(var(--ci-edge) 0 25%, transparent 0 50%) 0 0 / 10px 10px;
+}
+.ci-inspector .ci-swatch span { display: grid; place-items: center; height: 100%; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--ci-edge) }
+.ci-inspector .ci-swatch input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
+.ci-inspector .ci-swatch:focus-within { outline: 2px solid var(--accent); outline-offset: 2px }
+@container ci-inspector (max-width: 265px) {
+  .ci-inspector .ci-block { --ci-gap: 6px; --ci-pad: 9px }
+  .ci-inspector .ci-scope { font-size: 11px }
+  .ci-inspector .ci-scope button { padding: 0 3px }
+  .ci-inspector .ci-list { padding-inline: 2px }
+  .ci-inspector .ci-row, .ci-inspector .ci-row .ci-item { gap: 4px }
+  .ci-inspector .ci-grid, .ci-inspector .ci-type { gap: 6px }
+}

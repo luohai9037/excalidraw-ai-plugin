@@ -1,35 +1,53 @@
 import {chromium} from "../outputs/Canvas/node_modules/playwright-core/index.mjs";
-import {spawn} from "node:child_process";
-import {cp, mkdtemp, readFile, rm} from "node:fs/promises";
-import {homedir, tmpdir} from "node:os";
-import {join} from "node:path";
+import {execFileSync,spawn} from "node:child_process";
+import {access, mkdtemp, readFile, rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join,resolve} from "node:path";
 import {setTimeout as wait} from "node:timers/promises";
 import assert from "node:assert/strict";
+import {verifyDshEditing} from "./verify-editing.mjs";
 
 const executable = "/Applications/DeepSeek Harness.app/Contents/MacOS/DeepSeek Harness";
-const service = "http://127.0.0.1:47633";
-assert(!await fetch(service).then(()=>true, ()=>false), "请先退出桌面版");
+const service = "http://127.0.0.1:47733";
+assert(!await fetch(service).then(()=>true, ()=>false), "测试端口已使用");
 const root = await mkdtemp(join(tmpdir(), "desktop-canvas-"));
 const home = join(root, "data");
 const userData = join(root, "electron");
-let host, browser, page;
+let host, browser, page, installer, savedPath;
+const env={...process.env,HOME:root,DSH_HOME:home,DSH_AGENTS_HOME:join(home,"agents")};
+const launch=()=>spawn(executable,[`--user-data-dir=${userData}`,"--remote-debugging-port=0","--lang=zh-CN"],{env,stdio:"ignore"});
+async function stop() {
+  if(host&&host.exitCode===null&&!host.signalCode) {
+    host.kill();
+    for(let attempt=0;attempt<50&&host.exitCode===null&&!host.signalCode;attempt++) await wait(100);
+    if(host.exitCode===null&&!host.signalCode) host.kill("SIGKILL");
+  }
+}
 async function poll(check) {
   for (let attempt=0; attempt<100; attempt++) {
     const value = await check();
     if (value) return value;
-    if (host.exitCode !== null) throw Error(`测试应用退出 ${host.exitCode}`);
+    if (host.exitCode !== null || host.signalCode) throw Error(`测试应用退出 ${host.exitCode}`);
     await wait(150);
   }
   throw Error(`等待超时 ${check}`);
 }
 
 try {
-  const profile = "profiles/desktop";
-  for (const name of ["package.json", "cordis.yml", "pnpm-workspace.yaml", "node_modules/dsh-plugin-canvas"]) {
-    await cp(join(homedir(), ".dsh", profile, name), join(home, profile, name), {recursive:true});
-  }
-  host = spawn(executable, [`--user-data-dir=${userData}`, "--remote-debugging-port=0", "--lang=zh-CN"],
-    {env:{...process.env, DSH_HOME:home, DSH_AGENTS_HOME:join(home, "agents")}, stdio:"ignore"});
+  host=launch();
+  await poll(()=>access(join(home,"profiles/desktop/package.json")).then(()=>true,()=>false));
+  await wait(1200);
+  await stop();
+  await rm(join(userData,"DevToolsActivePort"),{force:true});
+  const cli="/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh";
+  if(process.env.CANVAS_TEST_INSTALLER) {
+    installer=(...args)=>execFileSync(process.execPath,[process.env.CANVAS_TEST_INSTALLER,"desktop",...args],{env,stdio:"inherit"});
+    installer();
+    installer();
+    installer("--check");
+  } else execFileSync(cli,["plugin","--profile","desktop","add",resolve("release/Canvas-DSH-Desktop.tgz")],{env,stdio:"pipe",timeout:120000});
+  console.log("Desktop packed installation PASS");
+  host=launch();
   const port = await poll(()=>readFile(join(userData, "DevToolsActivePort"), "utf8")
     .then(value=>Number(value.split("\n")[0]), ()=>false));
   const health = await poll(()=>fetch(`${service}/health`).then(response=>response.json(), ()=>false));
@@ -37,9 +55,6 @@ try {
   browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
   page = await poll(()=>browser.contexts().flatMap(context=>context.pages()).find(item=>item.url().startsWith("dsh-app://app/")));
   page.setDefaultTimeout(5000);
-  page.on("console", entry=>{
-    if (entry.type()==="error" && /47633|dsh-plugin-canvas/.test(entry.text())) console.error(entry.text().slice(0,280));
-  });
   const button = label=>page.getByText(label, {exact:true}).first();
   await poll(async()=>await button("继续").isVisible() || await button("标准模式").isVisible());
   if (await button("继续").isVisible()) {
@@ -73,39 +88,35 @@ try {
   });
   assert.equal(saved.customData.localFont,"Kaiti SC");
   console.log("Desktop sidebar, SVG paste, double-click text editing, font and persistence PASS");
-  async function command(action, args={}) {
-    const response = await fetch(`${service}/command`, {method:"POST",
-      headers:{"Content-Type":"application/json","x-canvas-client":"bridge"},
-      body:JSON.stringify({action, board:"画布", ...args})});
-    const result = await response.json();
-    assert(!result.error, result.error);
-    return result;
+  assert.equal((await fetch(`${service}/command`,{method:"POST"})).status,405);
+  assert(await frame.locator(".studio-brand img").evaluate(image=>image.naturalWidth>0));
+  const exportButton=frame.locator(".export-tool");
+  if(await exportButton.isVisible()) await exportButton.click();
+  else {
+    await frame.getByRole("button",{name:"全部命令"}).click();
+    await frame.locator(".command-list").getByRole("button",{name:"导出 SVG"}).click();
   }
-  assert((await command("open")).connected);
-  const snapshot = await command("read");
-  const added = await command("apply",{revision:snapshot.revision,ops:[
-    {op:"add",id:"node",type:"text",fontFamily:"宋体",text:"K3s"}
-  ]});
-  assert(added.elements.some(item=>item.fontFamily==="Songti SC"));
-  const imported = await command("import", {revision:added.revision,
-    svg:await readFile(new URL("../outputs/山海字谱-多字体拖拽测试.svg", import.meta.url),"utf8")});
-  assert.equal(imported.elements.length,224);
-  await command("fit");
-  const exported = await command("export");
-  assert((await readFile(exported.svg,"utf8")).includes("payload-start"));
-  console.log("Desktop command bridge, 224 elements, SVG export PASS");
-} catch (error) {
-  if(page) {
-    console.error((await page.locator("body").innerText().catch(()=>"")).slice(-380));
-    console.error(await page.locator("button").evaluateAll(items=>items.map(item=>item.getAttribute("aria-label")||item.title).filter(Boolean).slice(-35)));
-  }
-  throw error;
+  await poll(()=>readFile(join(health.folder,"画布.svg"),"utf8").then(text=>text.includes("payload-start"),()=>false));
+  console.log("Desktop export and command isolation PASS");
+  savedPath=join(health.folder,"画布.excalidraw");
+  assert.equal(JSON.parse(await readFile(savedPath,"utf8")).appState.gridModeEnabled,true);
+  assert.equal(await frame.getByRole("button",{name:"AI 协作"}).count(),0);
+  await verifyDshEditing({host:"Desktop",page,frame,service,scenePath:savedPath});
+  await frame.getByRole("button",{name:"全部命令"}).click();
+  await frame.getByRole("button",{name:/在对话中引用/}).click();
+  await frame.locator(".studio-toast").filter({hasText:"已填入对话草稿"}).waitFor();
+  console.log("Desktop draft handoff PASS");
 } finally {
   await browser?.close();
-  if (host && host.exitCode===null) {
-    host.kill();
-    for (let attempt=0; attempt<30 && host.exitCode===null && !host.signalCode; attempt++) await wait(100);
-    if (host.exitCode===null && !host.signalCode) host.kill("SIGKILL");
+  await stop();
+  try {
+    if(installer&&savedPath) {
+      const data=await readFile(savedPath);
+      installer("--uninstall");
+      assert.deepEqual(await readFile(savedPath),data);
+      console.log("Desktop removal and drawing preservation PASS");
+    }
+  } finally {
+    await rm(root, {recursive:true, force:true, maxRetries:3});
   }
-  await rm(root, {recursive:true, force:true, maxRetries:3});
 }

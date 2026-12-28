@@ -1,4 +1,4 @@
-import {exportToSvg,loadFromBlob,getCommonBounds,CaptureUpdateAction,serializeAsJSON} from "@excalidraw/excalidraw";
+import {exportToSvg,loadFromBlob,getCommonBounds} from "@excalidraw/excalidraw";
 import {restore} from "./scene.js";
 import {splitSvg} from "./svg-elements.js";
 import {restoreFonts,saveFonts} from "./fonts.js";
@@ -24,7 +24,7 @@ async function parseSvg(source) {
   return splitSvg(source);
 }
 
-export async function importSvg(api,source,assertCurrent,image) {
+export async function prepareSvg(api,source,assertCurrent,image) {
   if(image) {
     if(image.locked||image.crop||image.angle||image.scale.some(value=>value!==1)||image.boundElements?.length)
       throw Error("请先解除锁定、裁剪、旋转、翻转或连线绑定，再拆分");
@@ -36,7 +36,7 @@ export async function importSvg(api,source,assertCurrent,image) {
   assertCurrent();
   const visible=elements.filter(item=>!item.isDeleted);
   if(!visible.length) throw Error("图中没有可导入元素");
-  const existing=api.getSceneElements();
+  const existing=structuredClone(api.getSceneElements());
   const [left,top,maxX,maxY]=getCommonBounds(visible);
   const [,originY,right]=existing.length?getCommonBounds(existing):[0,0,-60];
   let scale=1,offsetX=right+60-left,offsetY=originY-top;
@@ -52,7 +52,7 @@ export async function importSvg(api,source,assertCurrent,image) {
   const groups=new Map();
   const mapBinding=binding=>binding&&ids.has(binding.elementId)?{...binding,elementId:ids.get(binding.elementId)}:null;
   const added=visible.map(item=>({
-    ...item,index:null,id:ids.get(item.id),x:item.x*scale+offsetX,y:item.y*scale+offsetY,
+    ...item,locked:false,index:null,id:ids.get(item.id),x:item.x*scale+offsetX,y:item.y*scale+offsetY,
     width:item.width*scale,height:item.height*scale,strokeWidth:item.strokeWidth*scale,
     ...(item.type==="text"?{fontSize:item.fontSize*scale}:{}),
     ...(item.points?{points:item.points.map(([horizontal,vertical])=>[horizontal*scale,vertical*scale])}:{}),
@@ -63,9 +63,6 @@ export async function importSvg(api,source,assertCurrent,image) {
     boundElements:item.boundElements?.filter(bound=>ids.has(bound.id)).map(bound=>({...bound,id:ids.get(bound.id)}))||[]
   }));
   const combined=restore(image?existing.flatMap(item=>item.id===image.id?added:[item]):[...existing,...added]);
-  const data=serializeAsJSON(saveFonts(combined),api.getAppState(),{...api.getFiles(),...files},"local");
-  if(new Blob([data]).size>24*1024*1024) throw Error("工程过大，请分成多个画布导入");
-  api.addFiles(Object.values(files));
-  api.updateScene({elements:combined,appState:{selectedElementIds:{},selectedGroupIds:{},editingGroupId:null},captureUpdate:CaptureUpdateAction.IMMEDIATELY});
-  return mode;
+  return {elements:combined,files:Object.keys(files).length?{...api.getFiles(),...files}:undefined,
+    appState:{selectedElementIds:{},selectedGroupIds:{},editingGroupId:null},mode};
 }

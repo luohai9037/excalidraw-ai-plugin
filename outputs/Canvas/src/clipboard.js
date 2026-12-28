@@ -35,7 +35,10 @@ function fromHtml(html) {
   const template=document.createElement("template");
   template.innerHTML=html;
   const fragment=template.content;
-  fragment.querySelectorAll("script,style,noscript").forEach(node=>node.remove());
+  fragment.querySelectorAll("script,noscript").forEach(node=>node.remove());
+  for(const style of fragment.querySelectorAll("style")) {
+    if(style.namespaceURI!=="http://www.w3.org/2000/svg"||!style.closest("svg")) style.remove();
+  }
   const images=fragment.querySelectorAll("svg,img");
   if(!images.length) return fromText(fragment.textContent.trim());
   const roots=[...images].filter(node=>!node.parentElement?.closest("svg"));
