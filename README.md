@@ -2,13 +2,17 @@
 
 在 Codex 或 DeepSeek Harness 右侧用 Excalidraw 画图。直接在对话中生成一张图，或拖入、粘贴 SVG。双击文字就能改，选中图形后也可以继续用对话修改。
 
+**DeepSeek Harness Desktop 0.4.0-rc.1** 请下载 [桌面插件 2.2.0](https://github.com/luohai9037/excalidraw-ai-plugin/releases/download/deepseek-harness-v2.2.0/Canvas-DSH-Desktop.tgz)，保留 `.tgz`，无需解压。其他环境见[安装画布插件](#安装画布插件)。
+
+打开「插件 → 我的 → 添加插件 → 安装第三方插件」，在「包名或地址」填写下载文件的本机绝对路径。核对来源和版本后点「安装」，按提示重启，在会话右栏点「＋ → SVG 画布」。菜单路径依据宿主源码，完整桌面安装流程尚未实测。
+
 ## 先试一次
 
 1. 在 Codex 说「新建一张咖啡海报，标价 28 元」。空画布会直接显示并保存首图。新画布默认显示网格。
 2. 在 Codex 原生面板选中价格，点带加号的对话气泡「加入对话」。即使点了空白处或选中别的图形，附件仍指向原来的价格。在「咖啡海报 · 1 项」旁输入「改成 22 元」。画布会保留已有文字，不会自动发送。
 3. 在 Codex 说「把这几个标题换成宋体，再统一成墨绿色」。同一批改动直接保存，按一次 `⌘Z` 整批撤销。追加 SVG 和组件也直接生效。删除会先预览，其他操作可以说「先预览」。DeepSeek Harness 的对话写入仍默认先预览。
 
-点图名 →「复制本机链接」，在同一台电脑的浏览器打开。Codex 右栏和浏览器可以同时编辑同一张图，选区和视角各自独立。作品默认保存在 `~/.local-canvas/drawings/`。不同对象的修改会自动合并，无法合并的手动修改会另存一份带「冲突」的工程。DSH 2.1.0 仍用「在此编辑」切换窗口。
+点图名 →「复制本机链接」，在同一台电脑的浏览器打开。Codex 右栏和浏览器可以同时编辑同一张图，选区和视角各自独立。作品默认保存在 `~/.local-canvas/drawings/`。不同对象的修改会自动合并，无法合并的手动修改会另存一份带「冲突」的工程。DSH 画布用「在此编辑」切换窗口。
 
 顶栏「…」或 `⌘/Ctrl + Shift + K` 可搜索命令、恢复跟随或开启对话修改预览。Codex 会在当前浏览器来源记住预览偏好。布局、配色和字体的本地预览在「属性 → 样式预览」。组件库含 30 个可编辑图标和 3 套架构模板。
 
@@ -16,23 +20,23 @@
 
 看到「关联」说明当前使用内置网页。点击会标记本窗口的选区，方便在当前对话里说「把这些改成墨绿色」。只有支持草稿或选区附件的原生面板才显示「加入对话」。
 
-## 安装 Codex 2.4.9 或 DeepSeek Harness 2.1.0
+## 安装画布插件
 
-从维护者取得下表中的预构建包。GitHub 的 Source code 压缩包需要先构建。私有仓库仅对获授权的成员开放。
-
-`Canvas-Source.zip` 供开发者使用，包含源码、隐藏清单、锁文件、构建与验证脚本和多字体测试样例。日常使用请选择安装包。源码里的 `work/安装画布.command` 需要先随 Mac 合集打包。
+在 [GitHub 发行页](https://github.com/luohai9037/excalidraw-ai-plugin/releases/tag/deepseek-harness-v2.2.0) 选择对应的安装包。本次更新 Desktop，Codex 2.4.9 和 Web 2.1.0 沿用原发行包。合集内的 Codex 插件和 Web 插件也沿用原构建。
 
 | 使用环境 | 选一个文件 | 怎么用 |
 | --- | --- | --- |
-| Apple 芯片 Mac，推荐 | `Canvas-Mac-arm64.zip` | 完整解压，双击 `安装画布.command`，回车安装 Codex，输入 2 安装 DSH Desktop，输入 3 安装 DSH Web |
-| Codex，已有 Node.js 22.12+ | `Canvas-Codex.zip` | 完整解压，在解压目录运行 `node install.mjs` |
-| DSH Web 0.3.0-rc.4 | `Canvas-DSH-Web.tgz` | 保留压缩包，在文件所在目录运行 `dsh plugin --profile web add ./Canvas-DSH-Web.tgz` |
-| DSH Desktop 0.3.0-rc.5 | `Canvas-DSH-Desktop.tgz` | 启动桌面版一次再退出，用下方桌面命令安装 |
+| DSH Desktop 0.4.0-rc.1 或 0.3.0-rc.5，插件 2.2.0 | [Canvas-DSH-Desktop.tgz](https://github.com/luohai9037/excalidraw-ai-plugin/releases/download/deepseek-harness-v2.2.0/Canvas-DSH-Desktop.tgz) | 通过桌面插件管理器填写压缩包的绝对路径。0.3.0-rc.5 从「插件 → 已安装 → 添加插件」进入，尚待实机验证 |
+| Apple 芯片 Mac 合集 | [Canvas-Mac-arm64.zip](https://github.com/luohai9037/excalidraw-ai-plugin/releases/download/deepseek-harness-v2.2.0/Canvas-Mac-arm64.zip) | 完整解压，双击 `安装画布.command`。输入 2 安装 Desktop 2.2.0，输入 3 安装 Web，直接回车安装 Codex |
+| Codex 插件 2.4.9，已有 Node.js 22.12+ | [Canvas-Codex.zip](https://github.com/luohai9037/excalidraw-ai-plugin/releases/download/deepseek-harness-v2.2.0/Canvas-Codex.zip) | 完整解压，在解压目录运行 `node install.mjs` |
+| DSH Web 0.3.0-rc.4，插件 2.1.0 | [Canvas-DSH-Web.tgz](https://github.com/luohai9037/excalidraw-ai-plugin/releases/download/deepseek-harness-v2.2.0/Canvas-DSH-Web.tgz) | 保留压缩包，在文件所在目录运行 `dsh plugin --profile web add "$PWD/Canvas-DSH-Web.tgz"`。本轮未重测 Web |
 
-安装前请保存作品并退出目标宿主。Mac 合集带 Node.js，仍需自己安装对应宿主。Codex 必须支持 `codex plugin`。DSH Web 需要 `dsh` 和 `pnpm` 在 PATH 内，rc.4 声明的 Node.js 范围为 `^24.22.3 || >=26.13.1`，本项目测试用 Node.js 24。DSH 插件管理器可能需要联网解析依赖。主测平台为 Apple 芯片 Mac。尚未验证 Windows 和 Linux 安装。
+在「图名 → 版本与兼容性」查看桌面插件的[验证范围](outputs/DSH/README.md)。0.4.0-rc.1 已在 Apple 芯片 Mac 用宿主模块隔离验证本地包识别、加载、右栏注册和 10 个工具。0.3.0-rc.5 保留安装目标，已核对上游接口并模拟右栏。两版的实际安装、真实会话和模型对话均未验证。其他桌面版本未纳入本包。旧合集中的 Desktop 插件 2.1.0 仅声明 0.3.0-rc.5。
+
+使用安装器或命令行前请保存作品并退出目标宿主。桌面版先启动一次。Mac 合集带 Node.js，仍需自己安装对应宿主。Codex 必须支持 `codex plugin`。DSH Web 需要 `dsh` 和 `pnpm` 在 PATH 内，rc.4 声明的 Node.js 范围为 `^24.22.3 || >=26.13.1`，本项目测试用 Node.js 24。DSH 插件管理器可能需要联网解析依赖。尚未验证 Windows 和 Linux 安装。
 
 ```sh
-"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add ./Canvas-DSH-Desktop.tgz
+"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add "$PWD/Canvas-DSH-Desktop.tgz"
 ```
 
 Mac 合集的启动脚本未做 Apple 公证。请从可信来源取得文件并核对 `SHA256SUMS`。遇到系统拦截时停止并核实来源，勿关闭系统安全保护。解压后请保留目录结构和隐藏文件。通过安装器安装成功后，插件运行不依赖下载目录。直接用 DSH 命令安装时请保留原 `.tgz`。
@@ -71,6 +75,8 @@ node install.mjs codex --uninstall
 
 ## 从源码制作安装包
 
+开发者可用 [Canvas-Source.zip](https://github.com/luohai9037/excalidraw-ai-plugin/releases/download/deepseek-harness-v2.2.0/Canvas-Source.zip) 或 GitHub 的 Source code 归档。源码含隐藏清单、锁文件、构建与验证脚本和多字体测试样例。源码中的 `work/安装画布.command` 需要随 Mac 合集打包后使用。
+
 在仓库根目录执行，使用 Node.js 24、npm、curl 和 zip。首次构建需要联网下载锁定的依赖及两份按 SHA-256 校验的上游许可文本。安装包只包含白名单内的文件。制作 Mac 合集还需 Python 3 的 zipfile 模块来保留中文文件名，在 Apple 芯片 Mac 上将 `CANVAS_NODE_HOME` 指向含官方签名 `bin/node` 和 `LICENSE` 的 macOS arm64 Node.js 24 发行目录。省略该变量只生成独立包。安装和使用时无需 Python。
 
 ```sh
@@ -81,14 +87,18 @@ cd release && shasum -a 256 -c SHA256SUMS
 
 如需同时生成源码包，将构建命令换成 `node work/release.mjs --source`，需要 Python 3。只分发本轮 `SHA256SUMS` 中列出的文件。不要直接压缩开发目录，它可能含有测试数据、本地工程和开发依赖。
 
-如果 `release/` 已有受信任的两份 DSH 2.1.0 归档和对应 `SHA256SUMS`，可用 `node work/release.mjs --codex-only --source` 只更新 Codex 并校验复用的 DSH 包。全新源码目录请使用完整构建命令。
+如果 `release/` 已有受信任的 `Canvas-Codex.zip`、`Canvas-DSH-Web.tgz` 和同一发行版的 `SHA256SUMS`，用 `node work/release.mjs --desktop-only --source` 只更新桌面包。该命令需要 Python 3，会校验并复用 Codex 和 Web 归档。设置 `CANVAS_NODE_HOME` 时，合集也使用原 Codex 插件和 Web 包，更新桌面包、安装器和文档。
 
-构建后回到仓库根目录运行 `node work/verify-install.mjs` 验证 Codex 安装和卸载。`node work/verify.mjs` 验证 SVG、字体和剪贴板，`node work/verify-studio.mjs` 验证选区、预览、撤销、图层、历史、组件和窄屏。界面测试使用 Mac 快捷键及 Chrome。追加 `--screenshots` 到交互测试命令可在 `work/tmp-studio-*` 保留测试画面与样例工程。
+如果已有受信任的 DSH Desktop 2.2.0、Web 2.1.0 归档和对应 `SHA256SUMS`，可用 `node work/release.mjs --codex-only --source` 只更新 Codex。全新源码目录请使用完整构建命令。完整重编译会使用当前共享源码，构建标识可能与复用的旧版 Codex 不同。
+
+完整构建后回到仓库根目录运行 `node work/verify-install.mjs` 验证 Codex 安装和卸载。该脚本会对照当前源码检查 Codex 构建标识，仅适用于本次重新编译的 Codex 包。`node work/verify.mjs` 验证 SVG、字体和剪贴板，`node work/verify-studio.mjs` 验证选区、预览、撤销、图层、历史、组件和窄屏。界面测试使用 Mac 快捷键及 Chrome。追加 `--screenshots` 到交互测试命令可在 `work/tmp-studio-*` 保留测试画面与样例工程。
 
 运行 `node work/verify-panel.mjs`，用本机画布和模拟宿主检查多组附件、手改后重读、刷新、换窗、服务重启、旧版本拒写、快捷文件、草稿续写、拒绝、超时与跨窗口保护。真实客户端需另行验证。保留一段未发送的文字，在同一原生面板分两次选中不同图形并点「加入对话」。手改第一组后取消高亮，核对原文和两个附件，移除其中一个再加一次，确认会话未切换且没有发出消息。仅收到请求回执时还需核实输入框里的实际显示。
 
 运行 `node work/verify-sync.mjs` 检查多窗口合并、冲突副本和磁盘保护。运行 `node work/verify-quality.mjs` 测试排版避让。用 `node work/verify-flow.mjs --baseline=/旧版目录/plugin` 对比 2.1.0 与本版的首图、选区、批量编辑、追加 SVG、主动预览和并发保护。脚本统计固定样例的强制确认次数，不调用模型。
 
-Web 集成验证另需在 `outputs/DSH` 下提供 `@deepseek-ai/dsh` 和 `@deepseek-ai/dsh-tools` 两个 `0.3.0-rc.4` 包、pnpm 与 Chrome，再运行 `node work/verify-dsh.mjs`。安装对应 Mac 桌面宿主后可运行 `node work/verify-desktop.mjs`。有 Mac 合集时，`node work/verify-install.mjs --dsh` 可连测三个宿主。测试使用独立配置和工程，请避免占用 47639、47732、47733 和 3180 端口。验证包含本地工具和对话草稿，不向模型发送消息。
+只构建桌面包时依次运行 `node outputs/Canvas/build.mjs` 和 `node work/build-desktop.mjs`。已有 Mac 桌面宿主和 Chrome 时，运行 `node work/verify-dsh-compat.mjs release/Canvas-DSH-Desktop.tgz` 在临时目录验证该宿主的加载、工具和编辑器，不注册插件。测试边界见 `outputs/DSH/README.md`。
+
+以下集成脚本会在独立测试配置中安装插件。Web 另需在 `outputs/DSH` 下提供 `@deepseek-ai/dsh` 和 `@deepseek-ai/dsh-tools` 两个 `0.3.0-rc.4` 包、pnpm 与 Chrome，再运行 `node work/verify-dsh.mjs`。Mac 桌面端的完整流程脚本为 `node work/verify-desktop.mjs`。有 Mac 合集时，`node work/verify-install.mjs --dsh` 可连测三个宿主。请避免占用 47639、47732、47733 和 3180 端口。
 
 源码中的 `outputs/Canvas/README.md` 和 `outputs/DSH/README.md` 说明了导入范围、工具参数及自定义路径。归档内 `plugin/dist/THIRD-PARTY.txt` 或 `dist/THIRD-PARTY.txt` 列出第三方组件和字体来源。Mac 合集另含 `runtime/LICENSE`。

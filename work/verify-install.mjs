@@ -8,6 +8,7 @@ import {join,resolve} from "node:path";
 import {once} from "node:events";
 import {setTimeout as wait} from "node:timers/promises";
 import {chromium} from "../outputs/Canvas/node_modules/playwright-core/index.mjs";
+import {checkDshManifest} from "./install.mjs";
 
 const root=mkdtempSync(resolve("work/tmp-安装 测试-"));
 const canvas=resolve("outputs/Canvas");
@@ -15,7 +16,6 @@ const mac=process.platform==="darwin"&&process.arch==="arm64";
 const packages=["Canvas-Codex"];
 if(existsSync("release/Canvas-Mac-arm64.zip")) packages.push("Canvas-Mac-arm64");
 const codexVersion="2.4.9";
-const dshVersion="2.1.0";
 const market="excalidraw-ai";
 const plugin=`local-canvas@${market}`;
 const tools=["canvas_open","canvas_read","canvas_apply","canvas_import","canvas_fit","canvas_export",
@@ -94,9 +94,9 @@ function verifyDsh(directory,mark) {
     const archive=resolve("release",name);
     const read=path=>execFileSync("tar",["-xOf",archive,`package/${path}`]);
     const manifest=JSON.parse(read("package.json"));
-    assert.equal(manifest.name,"dsh-plugin-canvas");
-    assert.equal(manifest.version,dshVersion);
-    assert.equal(manifest.canvasHost,host.toLowerCase());
+    checkDshManifest(manifest,host.toLowerCase());
+    assert.equal(manifest.version,host==="Desktop"?"2.2.0":"2.1.0");
+    assert.equal(manifest.engines.dsh,host==="Desktop"?"0.3.0-rc.5 || 0.4.0-rc.1":"0.3.0-rc.4");
     assert.deepEqual(read("dist/mark.svg"),mark);
     assert.match(read("index.html").toString(),/\/dist\/mark\.svg/);
     if(directory) {

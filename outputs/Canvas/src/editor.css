@@ -65,6 +65,11 @@ button.state[data-status="只读"]{background:var(--tint)}
 #editing-hint span{border-radius:0 0 11px 11px;padding-block:4px 12px;color:color-mix(in srgb,var(--panel) 85%,var(--ink))}
 .studio-pop{position:absolute;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow);border-radius:13px;padding:6px;z-index:6}
 .boards-menu{top:calc(100% - 4px);left:10px;width:min(298px,calc(100vw - 20px));padding:10px}
+.boards-menu:has(.dsh-support){max-height:calc(100dvh - 64px);overflow:auto}
+.dsh-support{font-size:13px;line-height:1.55;padding:6px 8px;border-top:1px solid var(--line);margin-top:5px}
+.dsh-support summary{cursor:pointer}
+.dsh-support small{float:right}
+.dsh-support p{margin:7px 0 0;color:var(--muted);overflow-wrap:anywhere}
 .studio-section{font-weight:600;font-size:13px;justify-content:space-between}
 .studio-section small,.style-tools small,.boards-menu small,.studio-history small{font-weight:400;font-size:11px;color:var(--muted);margin-left:auto}
 .boards-menu .studio-section{padding:3px 5px 10px}

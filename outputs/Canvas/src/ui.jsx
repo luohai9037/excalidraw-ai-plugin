@@ -105,7 +105,7 @@ function DshEditingControl({status,writer,locked,requesting,run}) {
     </div>
   </div>
 }
-export function Header({name,status,writer,locked,tab,boards,refresh,switchTo,run,requesting,codex}) {
+export function Header({name,status,writer,locked,tab,boards,refresh,switchTo,run,requesting,codex,pluginInfo}) {
   const [open,setOpen]=useState(false);
   const [query,setQuery]=useState("");
   const anchor=useRef();
@@ -128,7 +128,13 @@ export function Header({name,status,writer,locked,tab,boards,refresh,switchTo,ru
         <div className="board-list">{results.map(board=><button key={board} onClick={()=>{switchTo(board);setOpen(false)}}><Icon type={board===name?"check":"layers"} size={16}/>{board}</button>)}</div>
         <button onClick={()=>{setOpen(false);run("link")}} title="仅限这台电脑使用"><Icon type="link"/>复制本机链接</button>
         <button onClick={()=>{setOpen(false);run("history")}}><Icon type="history"/>版本历史</button>
-        <button onClick={()=>{setOpen(false);run("theme")}}><Icon type="theme"/>切换明暗外观<small>v{codex?__CANVAS_VERSION__:"2.1.0"}</small></button>
+        <button onClick={()=>{setOpen(false);run("theme")}}><Icon type="theme"/>切换明暗外观
+          {(codex||!pluginInfo?.support&&pluginInfo?.version)&&<small>v{codex?__CANVAS_VERSION__:pluginInfo.version}</small>}
+        </button>
+        {!codex&&pluginInfo?.support&&<details className="dsh-support">
+          <summary>版本与兼容性 <small>v{pluginInfo.version}</small></summary>
+          {pluginInfo.support.map(line=><p key={line}>{line}</p>)}
+        </details>}
       </nav>}
     </div>
     {!codex&&<DshEditingControl {...{status,writer,locked,requesting,run}}/>}

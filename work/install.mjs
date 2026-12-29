@@ -11,7 +11,10 @@ const base=join(homedir(),".local-canvas");
 const market="excalidraw-ai";
 const plugin=`local-canvas@${market}`;
 const codexVersion="2.4.9";
-const dshVersion="2.1.0";
+export const dshTargets={
+  desktop:{version:"2.2.0",runtimes:["0.3.0-rc.5","0.4.0-rc.1"]},
+  web:{version:"2.1.0",runtimes:["0.3.0-rc.4"]}
+};
 const tools=["canvas_open","canvas_read","canvas_apply","canvas_import","canvas_fit","canvas_export",
   "canvas_preview","canvas_locate","canvas_library","canvas_insert"].sort();
 const codexFiles=["plugin/bridge.mjs","plugin/attachments.mjs","plugin/dist/build.json","plugin/dist/server.cjs","plugin/dist/panel.js","plugin/dist/editor.js","plugin/dist/editor.css",
@@ -20,7 +23,7 @@ const codexFiles=["plugin/bridge.mjs","plugin/attachments.mjs","plugin/dist/buil
 const runtimeFiles=["runtime/bin/node","runtime/LICENSE"];
 const fontPattern=/^plugin\/dist\/fonts\/[\w-]+\/[\w.-]+\.woff2$/;
 const [host="codex",mode="--install"]=process.argv.slice(2);
-const version=host==="codex"?codexVersion:dshVersion;
+const version=host==="codex"?codexVersion:dshTargets[host]?.version;
 const target=join(base,host);
 const desktop=host==="desktop";
 const archive=`Canvas-DSH-${desktop?"Desktop":"Web"}.tgz`;
@@ -87,9 +90,30 @@ export function checkCodexPackage(root) {
   const mark=readFileSync(regularFile(root,"plugin/dist/mark.svg"));
   if(!mark.equals(readFileSync(join(root,"plugin/assets/mark.svg")))) throw Error("画布和 Codex 的 mark.svg 不一致。");
 }
+export function checkDshRuntime(expectedHost,reported) {
+  const target=dshTargets[expectedHost];
+  const runtime=reported.trim().replace(/\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*$/,"");
+  if(!target?.runtimes?.includes(runtime))
+    throw Error(`${expectedHost} 安装目标为 ${target?.runtimes?.join(" 或 ")}，当前版本未纳入验证，已停止安装。`);
+}
 export function checkDshManifest(manifest,expectedHost) {
-  if(manifest.name!==dshName||manifest.version!==dshVersion||manifest.canvasHost!==expectedHost)
-    throw Error(`需要 ${expectedHost} 的 ${dshName} ${dshVersion}。`);
+  const target=dshTargets[expectedHost];
+  if(!target?.runtimes||manifest.name!==dshName||manifest.version!==target.version||manifest.canvasHost!==expectedHost)
+    throw Error(`需要 ${expectedHost} 的 ${dshName} ${target?.version}。`);
+  const range=target.runtimes.join(" || ");
+  if(manifest.engines?.dsh!==range||manifest.peerDependencies?.["@deepseek-ai/dsh-tools"]!==range)
+    throw Error(`${expectedHost} 的 DSH 与工具版本声明必须同时匹配 ${range}。`);
+  const client=manifest.dsh?.client;
+  const services=["dsh-client-ui-sidebar-right","dsh-client-ui-react","dsh-client-ui-slots","dsh-api-session-controller","dsh-client-ui-conversation"];
+  if(manifest.dsh?.bundle?.patch!=="./cordis.patch.yml"||client?.platform!=="web"||!Array.isArray(client.inject)||
+    !services.every(service=>client.inject.includes(`@deepseek-ai/${service}`))||
+    manifest.exports?.["."]!=="./index.js"||manifest.exports?.["./client"]!=="./client.js"||
+    manifest.exports?.["./cordis.patch.yml"]!=="./cordis.patch.yml")
+    throw Error("DSH 插件缺少服务、右栏或组合包入口。");
+  if(expectedHost==="desktop"&&(!Array.isArray(manifest.canvasSupport)||
+    !manifest.canvasSupport.every(line=>typeof line==="string")||
+    !target.runtimes.every(version=>manifest.canvasSupport.some(line=>line.includes(version)))))
+    throw Error("桌面画布缺少宿主版本及验证范围说明。");
 }
 export function checkDshPackage(root,expectedHost) {
   const manifest=readJson(regularFile(root,"package.json"));
@@ -127,6 +151,10 @@ function stage(path) {
   if(host==="codex") {
     checkCodexPackage(path);
     writeFileSync(join(path,"plugin/.mcp.json"),JSON.stringify(serverConfig(files),null,2)+"\n");
+  } else {
+    const result=execute("/usr/bin/tar",["-xOf",join(path,archive),"package/package.json"]);
+    if(result.status!==0) throw Error(`无法读取 ${archive} 中的插件清单。`);
+    checkDshManifest(JSON.parse(result.stdout),host);
   }
   writeFileSync(join(path,"files.json"),JSON.stringify({profile,files},null,2)+"\n");
   writeFileSync(join(path,".canvas-install"),marker);
@@ -217,8 +245,7 @@ function main() {
   for(const candidate of candidates) {
     const result=execute(candidate,["--version"]);
     if(result.status!==0) continue;
-    const expected=desktop?"0.3.0-rc.5":"0.3.0-rc.4";
-    if(host!=="codex"&&result.stdout.trim()!==expected) throw Error(`${host} 需要 DeepSeek Harness ${expected}，已停止安装。`);
+    if(host!=="codex") checkDshRuntime(host,result.stdout);
     command=candidate;
     break;
   }

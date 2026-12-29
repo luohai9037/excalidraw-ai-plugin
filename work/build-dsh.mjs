@@ -4,7 +4,7 @@ import {cp, lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile} fro
 import {tmpdir} from "node:os";
 import {dirname, join, resolve} from "node:path";
 import {fileURLToPath} from "node:url";
-import {checkDshPackage} from "./install.mjs";
+import {checkDshManifest,checkDshPackage,dshTargets} from "./install.mjs";
 
 const root=fileURLToPath(new URL("../",import.meta.url));
 const canvas=join(root,"outputs/Canvas");
@@ -55,15 +55,27 @@ export async function pack(host) {
   if(!["desktop","web"].includes(host)) throw Error("未知 DSH 宿主");
   const desktop=host==="desktop";
   const manifest=JSON.parse(await readFile(join(plugin,"package.json"),"utf8"));
+  checkDshManifest(manifest,"web");
   const staging=await mkdtemp(join(tmpdir(),"canvas-package-"));
   try {
     await mkdir(output,{recursive:true});
     const files=["index.js","client.js","index.html","README.md","cordis.patch.yml",...await assets(plugin)];
     await copyFiles(plugin,staging,files);
-    manifest.canvasHost=host;
+    await copyFiles(root,staging,["LICENSE"]);
+    manifest.license="MIT";
     if(desktop) {
-      manifest.engines.dsh="0.3.0-rc.5";
+      manifest.canvasHost=host;
+      manifest.version=dshTargets.desktop.version;
+      manifest.engines.dsh=dshTargets.desktop.runtimes.join(" || ");
       manifest.peerDependencies["@deepseek-ai/dsh-tools"]=manifest.engines.dsh;
+      manifest.description="Excalidraw SVG 画布 · Desktop 0.4.0-rc.1 已验证加载和工具，0.3.0-rc.5 待实机复测。";
+      manifest.canvasSupport=[
+        "0.4.0-rc.1 · 已在 Apple 芯片 Mac 验证包识别、加载、右栏注册和 10 个工具。",
+        "Chrome · 已验证粘贴 SVG、改字、选区、预览、保存、重开和导出。",
+        "0.3.0-rc.5 · 保留安装目标。已核对源码并模拟右栏，未在旧宿主运行。",
+        "两版均未实测桌面安装、真实会话输入和模型对话。",
+        "其他桌面版本未验证，当前包不接受安装。Web 请用独立包。"
+      ];
     }
     await writeFile(join(staging,"package.json"),JSON.stringify(manifest,null,2)+"\n");
     checkDshPackage(staging,host);
@@ -71,7 +83,7 @@ export async function pack(host) {
     const [packed]=JSON.parse(execFileSync(process.platform==="win32"?"npm.cmd":"npm",args,
       {cwd:staging,shell:process.platform==="win32",encoding:"utf8"}));
     const included=new Set(packed.files.map(item=>item.path));
-    for(const path of ["package.json",...files]) if(!included.has(path)) throw Error(`DSH 包缺少 ${path}`);
+    for(const path of ["package.json","LICENSE",...files]) if(!included.has(path)) throw Error(`DSH 包缺少 ${path}`);
     const target=join(output,desktop?"Canvas-DSH-Desktop.tgz":"Canvas-DSH-Web.tgz");
     const source=join(staging,`${manifest.name}-${manifest.version}.tgz`);
     await cp(source,`${target}.partial`);

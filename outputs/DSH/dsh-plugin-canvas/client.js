@@ -49,22 +49,30 @@ window.__ModuleLoader__.load({
       return "画布";
     }
     function sessionBridge(ctx,sessionId) {
-      const binding=ctx.sessions.binding(sessionId);
+      const currentBinding=()=>typeof ctx.sessions?.binding==="function"?ctx.sessions.binding(sessionId):undefined;
+      let binding=currentBinding();
       const seen=new Set();
-      const isCurrent=()=>typeof sessionId==="string"&&sessionId.length>0&&binding?.sessionId===sessionId&&
-        ctx.sidebarRight.mounted.getSnapshot()===sessionId&&ctx.sessions.binding(sessionId)===binding;
+      const isCurrent=()=>typeof sessionId==="string"&&sessionId.length>0&&ctx.sidebarRight.mounted.getSnapshot()===sessionId;
+      const canWrite=()=>{
+        if(!isCurrent()) return false;
+        const current=currentBinding();
+        if(current?.sessionId!==sessionId) return false;
+        binding??=current;
+        return current===binding;
+      };
       function requestDraft(requestId,text) {
-        if(!isCurrent()||seen.has(requestId)||!validDraft(text)) return false;
+        if(seen.has(requestId)||!validDraft(text)) return false;
         if(seen.size>=256) seen.delete(seen.values().next().value);
         seen.add(requestId);
         let applied=false;
         try {
+          if(!canWrite()) return false;
           const input=binding.ctx.get("conversation")?.input;
-          if(typeof input?.requestDraftInitialization!=="function") return false;
+          if(typeof input?.for!=="function"||typeof input.requestDraftInitialization!=="function") return false;
           const composer=input.for(binding.ctx);
-          if(!composer.canInsertReferences()||!isCurrent()) return false;
+          if(!composer?.canInsertReferences?.()||!canWrite()) return false;
           applied=input.requestDraftInitialization(binding,{prompt:text,whenDraftExists:"keep"})==="applied";
-          if(applied&&isCurrent()) composer.focus();
+          if(applied&&canWrite()) composer.focus?.();
         } catch { return applied; }
         return applied;
       }
@@ -122,6 +130,9 @@ window.__ModuleLoader__.load({
         }));
     }
     function apply(ctx) {
+      if(typeof ctx.effect!=="function"||typeof ctx.sidebarRightTabs?.register!=="function"||typeof ctx.sidebarRight?.mounted?.getSnapshot!=="function"||
+        typeof ctx.slots?.register!=="function"||typeof ctx.slots?.inject!=="function")
+        throw Error("SVG 画布需要 DSH 的会话右栏和标签插槽。");
       ctx.effect(()=>ctx.sidebarRightTabs.register({
         id,kind,keepMounted:true,title:()=>"SVG 画布",
         guide:[{id:"svg",order:20,icon:CanvasIcon,title:()=>"SVG 画布",description:()=>"粘贴 SVG，双击改字，和 AI 一起绘图"}]
@@ -133,6 +144,7 @@ window.__ModuleLoader__.load({
         name:"sidebar.right.pane.tab.title",key:id
       },CanvasTitle)));
       ctx.effect(()=>{
+        if(typeof ctx.sidebarRight.openTab!=="function"||typeof EventSource!=="function") return;
         const stream=new EventSource(`${origin}/panel`);
         stream.onopen=()=>setConnection(false);
         stream.onerror=()=>setConnection(true);

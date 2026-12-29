@@ -41,14 +41,18 @@ function summary(result,offset=0) {
 }
 
 export async function apply(ctx) {
+  if(typeof ctx.tools?.register!=="function"||typeof ctx.effect!=="function")
+    throw Error("SVG 画布需要 DSH 工具注册和生命周期接口。");
   const folder=resolve(process.env.DSH_HOME||resolve(homedir(),".dsh"),"canvas","drawings");
   const manifest=JSON.parse(await readFile(new URL("./package.json",import.meta.url),"utf8"));
+  if(!["desktop","web"].includes(manifest.canvasHost)) throw Error("未知的 DSH 画布安装包类型。");
   const desktop=manifest.canvasHost==="desktop";
   const port=desktop?47733:47732;
   const webOrigin=desktop?"dsh-app://app":process.env.CANVAS_WEB_ORIGIN||"http://127.0.0.1:3080";
   if(!desktop && (!/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(webOrigin) || new URL(webOrigin).origin!==webOrigin)) {
     throw Error("CANVAS_WEB_ORIGIN 必须使用 http://127.0.0.1 加有效端口");
   }
+  const pluginInfo={version:manifest.version,support:manifest.canvasSupport};
   const panels=new Set();
   const canvas=createCanvas(folder,port,webOrigin,(request,response)=>{
     if(request.headers.origin!==webOrigin) return response.writeHead(403).end();
@@ -56,8 +60,12 @@ export async function apply(ctx) {
     response.write(": connected\n\n");
     panels.add(response);
     response.on("close",()=>panels.delete(response));
+  },pluginInfo);
+  ctx.effect(()=>()=>{
+    for(const panel of panels) panel.end();
+    panels.clear();
+    canvas.close();
   });
-  ctx.effect(()=>()=>canvas.close());
   canvas.server.listen(port,"127.0.0.1");
   try {
     await once(canvas.server,"listening");
@@ -82,8 +90,9 @@ export async function apply(ctx) {
         }
         const result=await canvas.run(command);
         if(result.error) throw Error(result.error);
-        if(action==="open"&&exec.agent?.session.id) {
-          const message={session:exec.agent.session.id,board:args.board};
+        const session=exec?.agent?.session?.id;
+        if(action==="open"&&typeof session==="string"&&session) {
+          const message={session,board:args.board};
           for(const panel of panels) panel.write(`data: ${JSON.stringify(message)}\n\n`);
         }
         return JSON.stringify(summary(result,args.offset));

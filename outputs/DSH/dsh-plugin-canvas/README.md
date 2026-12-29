@@ -1,23 +1,34 @@
-# SVG 画布 2.1.0
+# Excalidraw SVG 画布
 
-按宿主版本选择安装包，保留压缩包作为本地安装源。
+桌面插件 2.2.0 可在「图名 → 版本与兼容性」查看验证范围。保留 `.tgz` 作为本地安装源。
 
-| 宿主 | 插件文件 | 画布端口 |
-| --- | --- | --- |
-| DSH Web 0.3.0-rc.4 | `Canvas-DSH-Web.tgz` | 47732 |
-| DSH Desktop 0.3.0-rc.5 | `Canvas-DSH-Desktop.tgz` | 47733 |
+| 宿主 | 安装包与版本 | 端口 | 验证范围 |
+| --- | --- | --- | --- |
+| Desktop 0.4.0-rc.1 | `Canvas-DSH-Desktop.tgz` 2.2.0 | 47733 | 在 Apple 芯片 Mac 用宿主模块验证本地包识别、加载、右栏注册、10 个工具执行和工具注销 |
+| Desktop 0.3.0-rc.5 | `Canvas-DSH-Desktop.tgz` 2.2.0 | 47733 | 保留安装目标，已核对上游源码并模拟右栏导航，未在旧宿主运行新包 |
+| Web 0.3.0-rc.4 | `Canvas-DSH-Web.tgz` 2.1.0 | 47732 | 保留原有目标，本次未重测 Web 运行 |
 
-打开「插件 → 添加插件 → 安装第三方插件」，填写压缩包的本机绝对路径。也可退出宿主后在下载目录使用对应的命令。
+已验证桌面包在独立 Chrome 窗口粘贴 SVG、双击修改中文、保留字体、读取选区、预览与确认、双窗口接管、保存、重开及导出。新版草稿规则使用宿主代码，插槽、会话和输入框为模拟对象。两版的实际安装、完整桌面界面、真实会话和模型对话均未验证。
+
+其他桌面版本未验证，当前安装范围未纳入。桌面包不支持 Web，Web 包不支持桌面版。需要右栏、标签插槽和工具注册服务。草稿写入不可用或已有草稿时可手动复制引用。
+
+## 安装
+
+桌面 0.4.0-rc.1 打开「插件 → 我的 → 添加插件 → 安装第三方插件」。0.3.0-rc.5 从「插件 → 已安装 → 添加插件」进入。在「包名或地址」填入 `.tgz` 的本机绝对路径，核对来源和检查结果，再点「安装」。按提示重启宿主。菜单步骤依据宿主界面源码。已有手动安装的同名插件时，先备份工程并按插件管理器提示移除旧插件。不要删除画布目录。
+
+也可以启动一次宿主后完全退出，在压缩包所在目录执行对应命令。
 
 ```sh
-dsh plugin --profile web add ./Canvas-DSH-Web.tgz
+dsh plugin --profile web add "$PWD/Canvas-DSH-Web.tgz"
 ```
 
 ```sh
-"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add ./Canvas-DSH-Desktop.tgz
+"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add "$PWD/Canvas-DSH-Desktop.tgz"
 ```
 
-桌面版要先启动一次再完全退出。Web 版在安装和运行时使用同一个 `DSH_HOME`，用 `dsh web --host 127.0.0.1 --port 3080` 启动，从 `127.0.0.1` 访问。改用其他本机端口时，将 `CANVAS_WEB_ORIGIN` 设为一致的 `http://127.0.0.1:端口号`。
+Web 版在安装和运行时使用同一个 `DSH_HOME`，用 `dsh web --host 127.0.0.1 --port 3080` 启动，从 `127.0.0.1` 访问。改用其他本机端口时，将 `CANVAS_WEB_ORIGIN` 设为一致的 `http://127.0.0.1:端口号`。
+
+## 打开画布
 
 打开会话右侧栏，点加号选择「SVG 画布」。粘贴或拖入一张 SVG，双击原生文字修改，按 Esc 后悬停在图名旁的锁上确认「已保存」。路径化文字不能直接改字。字体取自本机。Web rc.4 需要 pnpm 和符合 `^24.22.3 || >=26.13.1` 的 Node.js。
 

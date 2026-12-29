@@ -117,6 +117,7 @@ function App({name,panel,openBoard}) {
   const [initial,setInitial]=useState(null);
   const [owner,setOwner]=useState(false);
   const [parentOrigin,setParentOrigin]=useState(null);
+  const [pluginInfo,setPluginInfo]=useState(null);
   const codex=parentOrigin===null;
   const [dshLocked,setDshLocked]=useState(false);
   const locked=!codex&&dshLocked;
@@ -1041,6 +1042,7 @@ function App({name,panel,openBoard}) {
             writeError.current="";
             setBoards(message.boards);
             setParentOrigin(message.parentOrigin);
+            setPluginInfo(message.pluginInfo??null);
             if(message.parentOrigin&&window.parent!==window) window.parent.postMessage({type:"canvas:board",board:name},message.parentOrigin);
             allow.current=message.writer;
             resumeReferences(true);
@@ -1395,7 +1397,7 @@ function App({name,panel,openBoard}) {
     (codex&&target.customData.svgSourceText?"双击编辑 SVG 文字":"矢量分片 · 没有可直接编辑的文字"));
   const shared={api,elements,ids,writer,toast};
   return <>
-    <Header {...{name,status,writer,tab,boards,switchTo,run,requesting,codex}} locked={owner&&locked} refresh={async()=>{
+    <Header {...{name,status,writer,tab,boards,switchTo,run,requesting,codex,pluginInfo}} locked={owner&&locked} refresh={async()=>{
       try {
         if(panel) return send({type:"boards"});
         setBoards(await (await fetch("/boards")).json());

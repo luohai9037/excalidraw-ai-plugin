@@ -8,10 +8,10 @@ import {mergeScenes} from "./sync.js";
 const digest=data=>createHash("sha256").update(data).digest("hex");
 const validSurface=value=>typeof value==="string"&&/^[0-9a-f-]{36}$/.test(value);
 
-export function createCanvas(folder,port,webOrigin="'none'",subscribe) {
+export function createCanvas(folder,port,webOrigin="'none'",subscribe,pluginInfo) {
 const host = `127.0.0.1:${port}`;
 const origin = `http://${host}`;
-const version=subscribe||typeof __CANVAS_VERSION__==="undefined"?"2.1.0":__CANVAS_VERSION__;
+const version=pluginInfo?.version??(typeof __CANVAS_VERSION__==="undefined"?"2.1.0":__CANVAS_VERSION__);
 const build=subscribe||typeof __CANVAS_BUILD__==="undefined"?null:__CANVAS_BUILD__;
 const limit = 32 * 1024 * 1024;
 mkdirSync(folder,{recursive:true,mode:0o700});
@@ -286,7 +286,7 @@ server.on("upgrade",(request,socket,head)=>{
         if(room.head.disk!==disk) throw Error("磁盘上的画布已更改，请保存草稿并关闭旧窗口后再打开");
         target.base=room.head;
       }
-      return {type:"init",scene,boards:list(),parentOrigin:subscribe?webOrigin:null,build,disk,surfaceId:target.surfaceId};
+      return {type:"init",scene,boards:list(),parentOrigin:subscribe?webOrigin:null,pluginInfo,build,disk,surfaceId:target.surfaceId};
     };
     const sync=target=>{
       try {send(target,{...init(target),writer:build?target.supportsTransfer:target===editor(name)})}
