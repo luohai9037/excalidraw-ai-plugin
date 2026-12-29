@@ -310,7 +310,10 @@ export function useReference({board,ids,writer,parentOrigin,toast,panel,referenc
           const persisted=await retainAttachment(scope);
           if(!current()) return;
           if(!persisted&&lastRequest.current===request) return toast("已加入草稿，关联暂未保存到本机");
-          if(lastRequest.current===request&&scope.missing?.size) return toast("原选区有图形被删除或替换，请重新加入");
+          if(lastRequest.current===request&&scope.missing?.size) {
+            const remaining=count-scope.missing.size;
+            return toast(remaining?`原选区有 ${scope.missing.size} 项已删除或被替换，保留其余 ${remaining} 项`:"原选区图形全部已删除或被替换，请重新加入");
+          }
           if(lastRequest.current===request) toast(selectionAction==="context"&&result?.groups>1?
             `已加入当前草稿 · ${result.groups} 组`:`已加入当前草稿 · ${count} 项`);
         } else if(lastRequest.current===request) toast("选区已变化，请重新加入");

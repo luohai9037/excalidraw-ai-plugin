@@ -911,7 +911,7 @@ try {
   const metadata=await shared("open");
   assert.equal(metadata.connected,false);
   const sharedUrl=metadata.url;
-  assert.equal(new URL(sharedUrl).searchParams.get("v"),"2.4.9");
+  assert.equal(new URL(sharedUrl).searchParams.get("v"),"2.4.10");
   const reader=await browser.newPage({viewport:{width:320,height:720},locale:"zh-CN"});
   reader.setDefaultTimeout(4500);
   reader.on("pageerror",error=>errors.push(error.message));

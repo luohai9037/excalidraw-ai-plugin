@@ -45,9 +45,13 @@ function prepareOps(current,ops) {
   });
   return {elements,files};
 }
+function liveIds(scope) {
+  if(!scope?.missing?.size) return scope?.ids;
+  return scope.ids.filter(id=>!scope.missing.has(id));
+}
 function checkChanges(scope,before,after) {
   if(!scope) return;
-  const allowed=new Set(scope.ids);
+  const allowed=new Set(liveIds(scope));
   const changes=difference(before,after);
   if(Object.values(changes).some(keys=>keys.some(key=>!allowed.has(key))))
     throw Error("修改会影响选区外的图形或绑定关系，请一并选中");
@@ -222,7 +226,7 @@ function App({name,panel,openBoard}) {
     receipt(drafts.route).then(ok=>finishRegistration(request,ok));
   }
   function scopedRevision(current,scope) {
-    const revision=revisionOf(current,scope?.attachment?scope.ids:undefined);
+    const revision=revisionOf(current,scope?.attachment?liveIds(scope):undefined);
     return scope?.versions?`draft-${scope.selectionRef}:${scope.instance?scope.instance+":":""}${sceneGeneration.current}:${scope.generation}:${revision}`:revision;
   }
   function dropReference(scope) {
@@ -399,8 +403,8 @@ function App({name,panel,openBoard}) {
       throw Error("选区引用已失效，请重新选中并加入对话");
     if(revision!==undefined&&revision!==actual) throw Error("画布或选区已变化，请重新读取");
     if(revision!==undefined&&scope?.versions&&scope.attachment) {
-      if(scope.missing.size) throw Error(`原选区有 ${scope.missing.size} 项已删除或被替换，请重新选择后加入对话`);
-      if(scope.versions.some(target=>target.locked)) throw Error("原选区包含锁定项，请先解锁再读取");
+      if(scope.missing.size===scope.ids.length) throw Error("原选区图形全部已删除或被替换，请重新选择后加入对话");
+      if(scope.versions.some(target=>target?.locked)) throw Error("原选区包含锁定项，请先解锁再读取");
     }
   }
   function shareSelection(options) {
@@ -676,7 +680,7 @@ function App({name,panel,openBoard}) {
       }
       if(action==="apply"||action==="preview") {
         check();
-        const scope=new Set(attached?.ids??selectionOf(current));
+        const scope=new Set(liveIds(attached)??selectionOf(current));
         if(!Array.isArray(command.ops)) throw Error("需要操作列表");
         if(remote&&command.ops.some(op=>op.locked!==undefined)) throw Error("请在图层面板手动调整锁定状态");
         if(command.selectedOnly) {
@@ -762,8 +766,7 @@ function App({name,panel,openBoard}) {
       if(action==="fit") fit(current);
       if(action==="export") svg=await renderSvg(current);
       if(attached?.versions&&action!=="read") drafts.refresh(current.getSceneElements());
-      const targets=attached?.missing?.size?attached.ids.filter(key=>!attached.missing.has(key)):attached?.ids;
-      const result=command.attachmentReceipt?{selected:[]}:{...describe(current,command.selectedOnly===true,targets),mode,layout};
+      const result=command.attachmentReceipt?{selected:[]}:{...describe(current,command.selectedOnly===true,liveIds(attached)),mode,layout};
       if(attached?.versions) result.revision=scopedRevision(current,attached);
       if(attached?.versions&&attached.attachment) result.selectionStatus=selectionStatus(attached);
       if(action==="read") {

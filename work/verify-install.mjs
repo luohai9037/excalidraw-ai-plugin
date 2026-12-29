@@ -15,7 +15,7 @@ const canvas=resolve("outputs/Canvas");
 const mac=process.platform==="darwin"&&process.arch==="arm64";
 const packages=["Canvas-Codex"];
 if(existsSync("release/Canvas-Mac-arm64.zip")) packages.push("Canvas-Mac-arm64");
-const codexVersion="2.4.9";
+const codexVersion="2.4.10";
 const market="excalidraw-ai";
 const plugin=`local-canvas@${market}`;
 const tools=["canvas_open","canvas_read","canvas_apply","canvas_import","canvas_fit","canvas_export",

@@ -10,7 +10,7 @@ const source=dirname(fileURLToPath(import.meta.url));
 const base=join(homedir(),".local-canvas");
 const market="excalidraw-ai";
 const plugin=`local-canvas@${market}`;
-const codexVersion="2.4.9";
+const codexVersion="2.4.10";
 export const dshTargets={
   desktop:{version:"2.2.0",runtimes:["0.3.0-rc.5","0.4.0-rc.1"]},
   web:{version:"2.1.0",runtimes:["0.3.0-rc.4"]}

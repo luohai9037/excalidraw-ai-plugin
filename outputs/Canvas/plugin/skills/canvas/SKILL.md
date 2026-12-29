@@ -15,10 +15,12 @@ description: 打开 Codex 本地 Excalidraw 画布，生成或编辑可交互 SV
 
 - `canvas_read` 传附件里的 `board` 和 `#` 后完整的 `selectionRef`，不含 `#`。新版原生附件为 24 位，网页和部分旧版为 12 位，不截断、不拼接。来自右栏标记时还须传该窗口 `surfaceId`。读取本条已发送消息实际携带的每组附件时传 `fromMessage=true`，解除下一次追加的跟踪。续改和普通检查省略该参数。读写均用 `selectedOnly=true`。工具参数未刷新时，从本技能目录用 `node ../../bridge.mjs read 图名 -` 传相同 JSON 参数，写入或预览时使用对应命令。
 - 多组按消息顺序逐一读取，先核对每组的图名、窗口、项数和图形 ID。数量相同也按完整引用区分。`view.liveSelections=true` 时，原生 `draft` 和 `context` 附件按点击时的图形 ID 读取最新内容。取消高亮、改选、手改和对话写入后仍可重读。不要重新定位，不用实时选区替换附件。网页「关联」和普通复制跟随当前选区。
-- `selectionStatus.originalCount` 应与附件数量一致。`selected` 和 `elements` 仅含存活目标。`changedIds` 是加入后版本变化的存活目标，核对最新字段并保留无关手改。`missingIds` 非空时只读，删除或替换后需重新加入受影响的组，撤销删除也一样。`lockedIds` 非空时停写，用户手动解锁后重读。组间有重叠时对共享图形只执行一次相同操作，要求冲突时停写并说明。
+- 原生附件的 `selectionStatus.originalCount` 应与附件标注数量一致。核对 `selected` 与 `elements` 的 ID 集合相同，且与 `missingIds` 无交集，两部分合计等于 `originalCount`。`changedIds` 表示加入后有变化的存活对象，用最新字段计算修改，保留无关手改。
+- 原生附件部分缺失时，跳过 `missingIds`，直接对 `selected` 中仍符合用户要求的对象预检、预览或写入，说明跳过的数量。保留原引用，禁止按位置、同名或样式猜测替代对象。撤销删除后原附件仍排除该对象。全部缺失或指定目标已缺失时请用户重新加入相应目标。`lockedIds` 非空时停写，用户手动解锁后重读。组间有重叠时对共享图形只执行一次相同操作，要求冲突时停写并说明。
 - 用各组自己的 `selectionRef`、`surfaceId` 和最新 `revision` 调用 `canvas_apply` 或 `canvas_preview`。前一组保存后重读下一组，核对最初的 ID 再写。不能连带改动选区外的箭头或端点。遇到待确认预览就停下。用回执核对 `saved` 和目标元素，不重放操作。
-- 版本过期先用原引用重读，按最新内容重新计算。目标冲突、引用失效、字段缺失或数量不符时停写，明确已完成和未处理的组。禁止去掉引用改用普通版本重试。
-- 从 2.4.8 起，原生附件在本机保存关联。`view.persistentSelections` 表示面板已登记，`view.persistentSelection` 表示这组关联已保存，`view.restoredSelection` 表示本窗口已从索引恢复此组。刷新、切回原图、重新打开同图后，先传原图名、完整 24 位引用和 `selectedOnly=true` 读取，省略旧窗口标识。原窗口仍在时沿用它。如果提示已保存引用但没有在线面板，确认该工程仍在本机后再用原生面板打开原图并重读。出现多个候选时只传已确认属于当前会话、同图的窗口标识重读，不能猜。核对返回图名、数量、缺失、锁定和当前内容，使用这次返回的 `surfaceId`、`revision`。不自动重发附件，不重新定位。已失效的旧版引用、删除替换、恢复历史或同步冲突后需重新加入受影响的组。
+- 版本过期先用原引用重读，按最新内容重新计算。目标冲突、引用失效、必要字段缺失或计入 `missingIds` 后数量仍不符时停写，明确已完成和未处理的组。禁止去掉引用改用普通版本重试。
+- 从 2.4.8 起，原生附件在本机保存关联。`view.persistentSelections` 表示面板已登记，`view.persistentSelection` 表示这组关联已保存，`view.restoredSelection` 表示本窗口已从索引恢复此组。刷新、切回原图、重新打开同图后，先传原图名、完整 24 位引用和 `selectedOnly=true` 读取，省略旧窗口标识。原窗口仍在时沿用它。如果提示已保存引用但没有在线面板，确认该工程仍在本机后再用原生面板打开原图并重读。出现多个候选时只传已确认属于当前会话、同图的窗口标识重读，不能猜。核对返回图名、数量、缺失、锁定和当前内容，使用这次返回的 `surfaceId`、`revision`。不自动重发附件，不重新定位。旧版引用失效、恢复历史或同步冲突导致整组失效时，需重新加入受影响的组。
+- 从 2.4.10 起，原生面板和桥接程序都支持编辑部分缺失的附件。旧会话仍提示整组已删除时，先核对 `view.editorVersion`。编辑器已升级时可从本技能目录用 `node ../../bridge.mjs` 带原引用重读和操作。旧编辑器需要在保存完成后重新打开原生面板。
 - 2.4.9 兼容升级前的会话。用户看到「未能显示 本地画布」时，先用当前会话 `canvas_open` 打开原图一次，按返回的 `panelSurfaceId` 读取并核对 `view.visible`、`view.contentInView` 和 `view.panelVersion`。若已确认同图面板可见则复用。`view.attachmentPersistence` 为 `onRead` 或会话工具没有 `fromMessage` 时，从本技能目录使用 `node ../../bridge.mjs read 图名 -`，传已确认的当前 `surfaceId` 和 `selectedOnly=true`，先不带附件码。核对图名、窗口和 `view.persistentSelections` 后，通过同一新版桥接程序按完整原码分别重读，不用这次普通选区代替附件。需要续改时用同一程序及重读返回的窗口和版本。只有收到 `view.persistentSelection=true` 才能确认该组已保存。旧会话中未读过的新附件应在关闭面板前读取，不宣称可自动保存。
 
 1. 在本次对话记住 `board` 和 `surfaceId`。已从本会话入口打开画布时，优先用本会话已知的图名和窗口标识调用 `canvas_read`，不要重复打开。用户手动切图后沿用它返回的图名。旧请求不能跟到新图。仅请求打开画布且未指定工程时可省略 `board`，有且只有一个已保存的工程时会打开该工程。新建时自行取简短图名，用 `canvas_open` 核对 `boards`，已有同名工程就另取名。绝不清空已有作品。

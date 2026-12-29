@@ -272,4 +272,4 @@ async function run(plugin,version) {
 
 console.log("本地 Chrome + /command，无模型。交付中的自动接受按人工确认计，主动预览的放弃点击单列。保护用例不计交付。");
 if(baseline) console.log(JSON.stringify(await run(baseline,"2.1.0")));
-console.log(JSON.stringify(await run(current,"2.4.9")));
+console.log(JSON.stringify(await run(current,"2.4.10")));

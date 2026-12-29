@@ -10,13 +10,13 @@
 
 | 使用环境 | 插件下载 | 安装方法 |
 | --- | --- | --- |
-| Codex | [2.4.9 · ZIP][codex] | 解压后在目录中运行 `node install.mjs`，需要 Node.js 22.12+ |
+| Codex | [2.4.10 · ZIP][codex] | 解压后在目录中运行 `node install.mjs`，需要 Node.js 22.12+ |
 | DeepSeek Harness Desktop `0.4.0-rc.1` | [2.2.0 · TGZ][desktop] | 打开「插件 → 我的 → 添加插件 → 安装第三方插件」，填入 `.tgz` 的本机绝对路径，无需解压 |
 | DeepSeek Harness Web `0.3.0-rc.4` | [2.1.0 · TGZ][web] | 在下载目录运行 `dsh plugin --profile web add "$PWD/Canvas-DSH-Web.tgz"` |
 
 ## 打开画布
 
-- **Codex** 直接说「打开右侧画布」。选中图形后，点「加入对话」引用选区。
+- **Codex** 直接说「打开右侧画布」。选中图形后，点「加入对话」引用选区。手动移动、改色或删除其中部分图形后，仍可用原附件继续编辑其余图形。
 - **DeepSeek Harness** 在会话右栏点「＋ → SVG 画布」。对话修改默认先预览，确认后生效。
 
 [Codex 使用指南](outputs/Canvas/README.md) · [DeepSeek Harness 使用指南](outputs/DSH/README.md) · [全部下载与校验值][release]
@@ -59,9 +59,9 @@ node work/release.mjs
 
 </details>
 
-[mac]: https://github.com/luohai9037/excalidraw-ai-plugin/releases/download/deepseek-harness-v2.2.0/Canvas-Mac-arm64.zip
-[codex]: https://github.com/luohai9037/excalidraw-ai-plugin/releases/download/deepseek-harness-v2.2.0/Canvas-Codex.zip
-[desktop]: https://github.com/luohai9037/excalidraw-ai-plugin/releases/download/deepseek-harness-v2.2.0/Canvas-DSH-Desktop.tgz
-[web]: https://github.com/luohai9037/excalidraw-ai-plugin/releases/download/deepseek-harness-v2.2.0/Canvas-DSH-Web.tgz
-[release]: https://github.com/luohai9037/excalidraw-ai-plugin/releases/tag/deepseek-harness-v2.2.0
-[source]: https://github.com/luohai9037/excalidraw-ai-plugin/releases/download/deepseek-harness-v2.2.0/Canvas-Source.zip
+[mac]: https://github.com/luohai9037/excalidraw-ai-plugin/releases/download/codex-v2.4.10/Canvas-Mac-arm64.zip
+[codex]: https://github.com/luohai9037/excalidraw-ai-plugin/releases/download/codex-v2.4.10/Canvas-Codex.zip
+[desktop]: https://github.com/luohai9037/excalidraw-ai-plugin/releases/download/codex-v2.4.10/Canvas-DSH-Desktop.tgz
+[web]: https://github.com/luohai9037/excalidraw-ai-plugin/releases/download/codex-v2.4.10/Canvas-DSH-Web.tgz
+[release]: https://github.com/luohai9037/excalidraw-ai-plugin/releases/tag/codex-v2.4.10
+[source]: https://github.com/luohai9037/excalidraw-ai-plugin/releases/download/codex-v2.4.10/Canvas-Source.zip

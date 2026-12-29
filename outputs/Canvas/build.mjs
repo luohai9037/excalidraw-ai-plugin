@@ -12,7 +12,7 @@ for(const path of ["build.mjs","package-lock.json","plugin/.codex-plugin/plugin.
   "plugin/bridge.mjs","plugin/attachments.mjs","plugin/skills/canvas/SKILL.md",...sources.map(name=>`src/${name}`)]) {
   hash.update(path).update("\0").update(await readFile(path)).update("\0");
 }
-const compatibleServers=version==="2.4.9"?[
+const compatibleServers=version==="2.4.10"?[
   {version:"2.4.1",build:"47814c186de95280366fe4e4"},
   {version:"2.4.2",build:"f0188f0ead448781101f6825"},
   {version:"2.4.3",build:"b01aa36ccd91a1fbb86d9bef"},
@@ -20,7 +20,8 @@ const compatibleServers=version==="2.4.9"?[
   {version:"2.4.5",build:"581d442c3061ec236eec6b69"},
   {version:"2.4.6",build:"d0954fbec4361a9b3a163afa"},
   {version:"2.4.7",build:"bcf8da344f36c314b3526cfc"},
-  {version:"2.4.8",build:"86b3d8103a83facd9ad75557"}
+  {version:"2.4.8",build:"86b3d8103a83facd9ad75557"},
+  {version:"2.4.9",build:"0ac2e30146ba072a561649db"}
 ]:[];
 const identity={version,build:hash.digest("hex").slice(0,24),compatibleServers};
 const define={__CANVAS_BUILD__:JSON.stringify(identity.build),__CANVAS_VERSION__:JSON.stringify(version)};

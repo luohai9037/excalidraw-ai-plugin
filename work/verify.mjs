@@ -17,7 +17,7 @@ const browser=await chromium.launch({channel:"chrome",headless:true});
 try {
   const health=await (await fetch(`${url}/health`)).json();
   assert.equal(health.host,"codex");
-  assert.equal(health.version,"2.4.9");
+  assert.equal(health.version,"2.4.10");
   const page=await browser.newPage({viewport:{width:690,height:800}});
   const waitWritable=async(scope,status)=>{
     const bar=scope.locator(`header.studio-bar[data-status="${status}"]`);

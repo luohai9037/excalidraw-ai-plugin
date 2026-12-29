@@ -8,7 +8,7 @@ fi
 if (( $# )); then
   exec ./runtime/bin/node ./install.mjs "$@"
 fi
-print '本地画布 · Codex 2.4.9 / DSH Desktop 2.2.0 / Web 2.1.0   请先保存作品并退出目标应用'
+print '本地画布 · Codex 2.4.10 / DSH Desktop 2.2.0 / Web 2.1.0   请先保存作品并退出目标应用'
 print '1  Codex      2  DeepSeek 桌面版      3  DeepSeek Web'
 read 'choice?选择要安装的应用，直接回车安装 Codex，按 q 取消 > '
 case "$choice" in

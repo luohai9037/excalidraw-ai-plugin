@@ -225,8 +225,13 @@ async function withAttachment(base,command,receipt) {
   const versionMatches=(revision,route)=>typeof revision==="string"&&
     new RegExp(`^[a-f0-9-]{36}:ref-${route}:draft-${ref}:`).test(revision);
   if(!reading&&!versionMatches(command.revision,original)) throw Error("选区引用与版本不匹配，请重新读取该附件");
-  if(!reading&&stored?.record.targets.includes(null))
-    throw Error("选区版本已变化，有图形已删除或被替换，请重新选择后加入对话");
+  if(!reading&&stored?.record.targets.includes(null)) {
+    const {ids,targets}=stored.record;
+    const missing=new Set(ids.filter((id,index)=>targets[index]===null));
+    if(missing.size===ids.length) throw Error("原选区图形全部已删除或被替换，请重新选择后加入对话");
+    if(command.ops?.some(op=>missing.has(op.id)))
+      throw Error("选区已变化，操作包含已删除或被替换的图形，请重读原附件并仅修改剩余对象");
+  }
   const request=(route,surfaceId,probe=false)=>requestCanvas(base,{...command,surfaceId,selectionRef:route,draftRef:ref,
     fromMessage:probe?undefined:command.fromMessage,restoreAttachment:reading&&!receipt&&!probe?stored?.record:undefined,
     attachmentReceipt:receipt||probe||undefined});
@@ -338,7 +343,7 @@ const {checkOnly,...previewFields}=actions.apply[1];
 actions.preview=["只生成候选图，不写入。由用户在画布确认或放弃，不要自动调用 apply。",previewFields,["revision","ops"]];
 for(const action of referenceActions) {
   actions[action][1].selectionRef={type:"string",pattern:referencePattern.source,description:"传消息中 # 后完整的 24 位附件码或 12 位短码，不含 #。明确续改可沿用本会话唯一对应的已发送附件。逐组读取，每次写入前重读，自动限定原选区。"};
-  actions[action][0]+=action==="read"?" 原生附件重开同图后用完整 24 位原码读取，省略旧 surfaceId。view.persistentSelection 为真表示本机已保留关联。网页标记须带原 surfaceId 和 selectionRef。检查 selectionStatus 的 originalCount、changedIds、missingIds 和 lockedIds。缺失、锁定或引用过期停写。":" 有引用时使用最新 read 的 selectionRef、surfaceId 和对应 revision，过期停写。";
+  actions[action][0]+=action==="read"?" 原生附件重开同图后用完整 24 位原码读取，省略旧 surfaceId。view.persistentSelection 为真表示本机已保留关联。网页标记须带原 surfaceId 和 selectionRef。核对 selectionStatus 的 originalCount、changedIds、missingIds 和 lockedIds。部分缺失时按 selected 中的剩余 ID 继续编辑，全部缺失、锁定或引用失效时停写。":" 有引用时使用最新 read 的 selectionRef、surfaceId 和对应 revision，只操作 selected 中的剩余 ID。版本过期先重读原引用。";
 }
 actions.read[1].fromMessage={type:"boolean",description:"读取本条已发送消息实际携带的每组 selectionRef 时传 true，避免带入下一条草稿。普通选区检查省略。"};
 const surfaceId={type:"string",description:"本次对话绑定窗口的 surfaceId，取自 open 或 read。跨窗口或切图后先重新读取。"};

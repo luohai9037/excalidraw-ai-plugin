@@ -1,6 +1,6 @@
 {
   "name": "local-canvas",
-  "version": "2.4.9",
+  "version": "2.4.10",
   "description": "在右栏直接编辑 SVG 和 Excalidraw 图形，接着手动改动继续对话，支持预览和撤销。",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",

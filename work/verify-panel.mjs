@@ -21,8 +21,12 @@ if(previousDist) {
   assert(identity.compatibleServers.some(item=>item.version===prior.version&&item.build===prior.build));
   const original=await readFile(join(previousDist,"server.cjs"),"utf8");
   const current=await readFile(join(plugin,"dist/server.cjs"),"utf8");
-  assert(original.replace(prior.build,identity.build).replace(prior.version,identity.version)===current,
-    "服务程序存在版本标识以外的差异，不能直接复用");
+  const expected=original.replace(prior.build,identity.build).replace(prior.version,identity.version)
+    .replace(`webOrigin = "'none'", subscribe)`, `webOrigin = "'none'", subscribe, pluginInfo)`)
+    .replace(`const version = subscribe || false ? "2.1.0" : "${identity.version}";`,
+      `const version = pluginInfo?.version ?? (false ? "2.1.0" : "${identity.version}");`)
+    .replace("parentOrigin: subscribe ? webOrigin : null, build,", "parentOrigin: subscribe ? webOrigin : null, pluginInfo, build,");
+  assert(expected===current,"服务程序存在版本标识及 DSH 插件信息以外的差异，不能直接复用");
 }
 const directory=await mkdtemp(resolve("work/tmp-panel-"));
 if(previousDist) {
@@ -231,7 +235,7 @@ async function checkContext(mode,ids) {
   assert.equal(state.view.surface,"panel");
   assert.equal(state.view.selectionAction,"context");
   assert.equal(state.view.multipleSelections,true);
-  assert.equal(state.view.panelVersion,"2.4.9");
+  assert.equal(state.view.panelVersion,"2.4.10");
   assert.equal(await page.evaluate(()=>window.updates.length),0);
   command("locate",{surfaceId,ids});
   assert.equal(await chat.getAttribute("aria-label"),"加入对话");
@@ -884,6 +888,42 @@ async function checkBrowserReference() {
   console.log("PASS browser selection keeps the 12-digit reference");
 }
 
+async function checkPartialBindings() {
+  const {page,frame,call,attach}=await draftPanel("缺失连线");
+  const cards=Array.from({length:25},(_,index)=>({op:"add",id:`card-${100+index}`,type:"rectangle",
+    x:index%5*200,y:Math.floor(index/5)*110,width:125,height:70,text:"同名卡片"}));
+  const ids=cards.map(card=>card.id);
+  const arrow={op:"add",id:"arrow",type:"arrow",from:ids[0],to:ids[1]};
+  call("apply",{revision:call("read").revision,ops:[...cards,arrow]});
+  const selectionRef=await attach([...ids,arrow.id]);
+  const original=call("read",{selectionRef,fromMessage:true});
+  const canvas=frame.locator("main .excalidraw").first();
+  call("locate",{ids:[arrow.id]});
+  await canvas.press("Backspace");
+  await frame.locator('header[data-status="已保存"]').waitFor();
+  const partial=call("read",{selectionRef});
+  assert.equal(partial.selectionStatus.originalCount,26);
+  assert.deepEqual(partial.selectionStatus.missingIds,[arrow.id]);
+  assert.deepEqual(partial.selected,ids);
+  const ops=ids.map(id=>({op:"update",id,backgroundColor:"#fff1b8"}));
+  assert.throws(()=>call("apply",{selectionRef,revision:original.revision,ops}),/变化|版本/);
+  const edited=call("apply",{selectionRef,revision:partial.revision,ops});
+  assert(edited.saved);
+  assert.deepEqual(edited.elements,partial.elements.map(item=>({...item,backgroundColor:"#fff1b8"})));
+  for(const expectedCount of [25,26]) {
+    await canvas.press("Meta+z");
+    await page.waitForTimeout(350);
+    assert.equal(call("read").elements.length,expectedCount);
+  }
+  const restored=call("read",{selectionRef});
+  assert.deepEqual(restored.selected,ids);
+  const shift={selectionRef,revision:restored.revision,reposition:true,ops:[{op:"update",id:ids[0],y:20}]};
+  assert.throws(()=>call("apply",shift),/选区外/);
+  assert.throws(()=>call("preview",shift),/选区外/);
+  await page.close();
+  console.log("PASS 26 to 25: manual arrow deletion, stale revision, surviving cards recolored, restored arrow protected from indirect edits");
+}
+
 async function checkAttachmentTargets() {
   const name="附件目标";
   const {page,frame,chat,call,attach}=await draftPanel(name);
@@ -949,15 +989,27 @@ async function checkAttachmentTargets() {
   assert.deepEqual(incomplete.selectionStatus.missingIds,[other[0]]);
   assert.equal(incomplete.selectionStatus.originalCount,5);
   const partial={selectionRef:nextRef,revision:incomplete.revision,ops:[{op:"update",id:other[1],opacity:20}]};
-  assert.throws(()=>call("apply",partial),/删除或被替换/);
-  assert.throws(()=>call("apply",{...partial,checkOnly:true}),/删除或被替换/);
-  assert.throws(()=>call("preview",partial),/删除或被替换/);
+  const mixed={...partial,ops:[...partial.ops,{op:"update",id:other[0],opacity:25}]};
+  assert.throws(()=>call("apply",mixed),/删除或被替换/);
+  assert.throws(()=>call("apply",{...mixed,checkOnly:true}),/删除或被替换/);
+  assert.throws(()=>call("preview",mixed),/删除或被替换/);
+  assert(call("apply",{...partial,checkOnly:true}).checkOnly);
+  assert(call("preview",partial).preview.pending);
+  await frame.getByRole("button",{name:"放弃",exact:true}).click();
+  assert.deepEqual(call("read",{selectionRef:nextRef}).elements,incomplete.elements);
+  await frame.locator("main .excalidraw").first().focus();
   await page.keyboard.press("Meta+z");
   await page.waitForTimeout(350);
   assert.deepEqual(call("read").elements.map(item=>item.id),[...original,...other]);
   const undone=call("read",{selectionRef:nextRef});
   assert.deepEqual(undone.selectionStatus.missingIds,[other[0]]);
   assert.deepEqual(undone.selected,other.slice(1));
+  assert.throws(()=>call("apply",{...mixed,revision:undone.revision}),/删除或被替换/);
+  const surviving=call("apply",{...partial,revision:undone.revision});
+  assert(surviving.saved);
+  assert.deepEqual(surviving.selected,other.slice(1));
+  assert.equal(surviving.elements[0].opacity,20);
+  assert.equal(call("read").elements.find(item=>item.id===other[0]).opacity,100);
   assert.notEqual(call("read",{selectionRef}).revision,written.revision);
   assert.throws(()=>call("apply",{...edit,revision:written.revision}),/版本|变化/);
   call("locate",{ids:original});
@@ -998,7 +1050,13 @@ async function checkAttachmentTargets() {
   const partialAfterOpen=recovered(nextRef);
   assert.deepEqual(partialAfterOpen.selectionStatus.missingIds,[other[0]]);
   assert.deepEqual(partialAfterOpen.selected,other.slice(1));
-  assert.throws(()=>fresh.call("apply",{...partial,revision:partialAfterOpen.revision}),/删除或被替换/);
+  assert.throws(()=>fresh.call("apply",{...mixed,revision:partialAfterOpen.revision}),/删除或被替换/);
+  const afterOpen=fresh.call("apply",{selectionRef:nextRef,revision:partialAfterOpen.revision,
+    ops:[{op:"update",id:other[1],opacity:50}]});
+  assert(afterOpen.saved);
+  assert.deepEqual(afterOpen.selectionStatus.missingIds,[other[0]]);
+  assert.equal(afterOpen.elements[0].opacity,50);
+  assert.equal(fresh.call("read").elements.find(item=>item.id===other[0]).opacity,70);
   const lockedAfterOpen=recovered(manual);
   assert.deepEqual(lockedAfterOpen.selectionStatus.lockedIds,original);
   assert.throws(()=>fresh.call("preview",{...blocked,revision:lockedAfterOpen.revision}),/锁定/);
@@ -1026,7 +1084,7 @@ async function checkShortcut(ids) {
   assert.equal(opened.structuredContent.panelSurfaceId,surfaceId);
   const {page,frame,chat}=await mount(opened,"both");
   const state=command("read",{surfaceId});
-  assert.equal(state.view.editorVersion,"2.4.9");
+  assert.equal(state.view.editorVersion,"2.4.10");
   assert.equal(state.view.selectionAction,"draft");
   const selected=ids.slice(0,13);
   command("locate",{surfaceId,ids:selected});
@@ -1079,7 +1137,7 @@ async function checkShortcut(ids) {
 
 async function checkResidentBridge(uri) {
   const prior=JSON.parse(await readFile(join(previousDist,"build.json"),"utf8"));
-  if(!["2.4.6","2.4.7","2.4.8"].includes(prior.version)) return;
+  if(!["2.4.6","2.4.7","2.4.8","2.4.9"].includes(prior.version)) return;
   const installation=join(directory,"resident");
   await cp(resolve(previous),installation,{recursive:true});
   const resident=spawn(process.execPath,[join(installation,"bridge.mjs")],{env,stdio:["pipe","pipe","inherit"]});
@@ -1189,12 +1247,12 @@ try {
     assert.equal(linkedView.view.surface,"browser");
     assert.equal(linkedView.editingLocked,false);
     await desktop.close();
-    console.log("PASS identical prior server code, new browser editor and working window binding");
+    console.log("PASS compatible prior server, new browser editor and working window binding");
   }
   const {page,frame,chat}=await mount(opening,"draft",true);
   const first=command("read",{surfaceId});
   assert.equal(first.view.surface,"panel");
-  assert.equal(first.view.bridgeVersion,"2.4.9");
+  assert.equal(first.view.bridgeVersion,"2.4.10");
   assert.equal(first.view.selectionAction,"draft");
   assert.equal(first.view.selectionRequest,undefined);
   const ops=Array.from({length:23},(_,index)=>({op:"add",id:`node-${index}`,type:"rectangle",
@@ -1303,6 +1361,7 @@ try {
   await checkLiveGroups("draft");
   await checkLiveGroups("context");
   await checkContextNotifications();
+  await checkPartialBindings();
   await checkAttachmentTargets();
   await checkDraftGroups();
   await checkDraftReceipts();
